@@ -59,3 +59,10 @@ This matrix maps confirmed decisions to the canonical API PRD. It is a concise i
 - A deferred item is not an unresolved decision unless its future behavior blocks first-release design.
 - Proposals in gap reports are not user-confirmed unless explicitly accepted.
 - Review this matrix whenever API PRD, Contracts, Jobs PRD or parent platform scope changes.
+
+
+## Reconciliation decisions confirmed after Q105
+
+| Difference review | User decision | Treatment |
+|---|---|---|
+| Original event names and task/event naming scheme | C — Revisit and redesign the complete naming scheme as part of API–Jobs contract consolidation | Confirmed direction; individual names and payload contracts remain open. Preserve legacy names as reference only, not approved contracts. |
