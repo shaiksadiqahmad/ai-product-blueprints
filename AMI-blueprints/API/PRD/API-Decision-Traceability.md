@@ -1,0 +1,61 @@
+# API Decision Traceability
+
+**Version:** 0.1.0  
+**Status:** Consolidation baseline  
+**Source of decision history:** `Market-Intelligence-API-Grill-Decisions-and-Handoff-UPDATED-30.md` (Q1–Q105), subsequent explicit confirmations and the architecture gap report v1.6.
+
+This matrix maps confirmed decisions to the canonical API PRD. It is a concise index, not a replacement for the original Q-by-Q decision log.
+
+## Confirmed architecture decisions
+
+| Decision | Confirmed outcome | API PRD section |
+|---|---|---|
+| C-01 | API is the only component directly connected to market-data providers; Jobs uses API boundary | 3, 4 |
+| C-02A | API persists original, unmodified provider responses in raw storage | 4 |
+| C-03A | Jobs writes only designated Jobs-owned tables under restricted DB role; API retains migration authority | 5 |
+| C-04A | Redis + Celery initial durable task transport; DB is authoritative for workflow state; at-least-once/idempotent | 7 |
+| C-05A | Jobs reads persisted raw data directly from DB using read-only permission and bounded retrieval | 4, 5 |
+| C-06A | Technical-analysis-first first release; news, analyst research, global events and saved real-time alerts deferred; basic historical analysis/backtesting included | 2 |
+| C-07C | Durable asynchronous provider operation, raw batch persistence, stable operation/raw IDs, bounded Jobs retrieval; streaming deferred | 4 |
+
+## Earlier confirmed API decisions
+
+| Decision area | Confirmed requirement | API PRD section |
+|---|---|---|
+| Shared historical data | Central provider-independent historical store shared across accounts; market-wide scans independent of broker account | 2, 5 |
+| Provider scope | Upstox first; future provider support without first-release failover commitment | 2, 4 |
+| Processing control | Manual trigger; resume from verified checkpoint for user-requested processing; date-range backfill | 6 |
+| Concurrency | One processing run at a time initially; enforce system-wide | 6 |
+| Run history | Preserve each attempt truthfully and expose aggregate processing-cycle recovery state | 6 |
+| Checkpoints | Stage + instrument + date/time-range granularity | 6 |
+| Restart recovery | Detect interruption; preserve committed work; ask user resume/discard; no silent auto-resume | 6 |
+| Discard | Graceful cancellation; abandon outstanding work without rolling back successful committed work | 6 |
+| Progress delivery | REST durable source of truth; WebSocket/SSE notification only; disconnect never stops work | 10 |
+| Observability | Structured logs, traces and metrics following OpenTelemetry-style direction; redact secrets | 10, 12 |
+| Candle correction/data lineage | Immutable raw observations; canonical corrections with history and downstream recalculation lineage | 4, 8, 9 |
+| Scanner | Natural-language and traditional filters; bounded existing-result queries sync; heavy scans via Jobs | 8 |
+| Definition governance | Versioned definitions, dependency graph, permission scopes, approval lifecycle and deterministic execution | 9 |
+| Scan reproducibility | Immutable snapshots, pinned data/definition/engine versions, explainable detections | 9 |
+| Exports/files | Central export/report management and file lifecycle; governed deletion with preview/approval/audit | 11 |
+| Capability maturity | Registry distinguishes lifecycle/maturity from runtime availability | 9, 11 |
+
+## Explicit deferrals and scope controls
+
+| Item | Status | Treatment |
+|---|---|---|
+| Live tick ingestion/distribution and live candle processing (Q90) | Deferred/backlog | Not a first-release dependency or acceptance criterion |
+| Real-time alert evaluation/delivery (Q91) | Deferred/backlog | Not a first-release dependency or acceptance criterion |
+| News, analyst research, global-event intelligence | Deferred from technical-analysis-first release | Retain as future platform capabilities |
+| Advanced backtesting/simulation/portfolio/execution modelling | Deferred pending separate scope | Basic historical pattern analysis/backtesting remains in first release |
+| Detailed backup/DR RPO/RTO (Q40) | Deferred/backlog | Basic safe backup planning still required before valuable data is at risk |
+| Streaming large provider-data delivery | Deferred | Bounded raw-data retrieval remains first-release model |
+| Multi-provider automatic failover | Later phase/open | Provider-neutral architecture and provenance now; policy later |
+| Q95 | Skipped | Do not mark as newly confirmed |
+
+## Traceability governance
+
+- Keep original question IDs and answers intact in the handoff log.
+- When a requirement changes, add the new decision and its source; do not silently rewrite history.
+- A deferred item is not an unresolved decision unless its future behavior blocks first-release design.
+- Proposals in gap reports are not user-confirmed unless explicitly accepted.
+- Review this matrix whenever API PRD, Contracts, Jobs PRD or parent platform scope changes.
