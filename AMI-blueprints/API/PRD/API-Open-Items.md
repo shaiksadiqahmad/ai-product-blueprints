@@ -1,0 +1,82 @@
+# API Open Items, Deferred Scope and Consolidation Gaps
+
+**Version:** 0.1.0  
+**Status:** Active register  
+**Rule:** This file separates genuinely unresolved details from confirmed requirements and explicit deferrals. Do not ask questions already answered in the decision log.
+
+## 1. Implementation-blocking contract details
+
+| ID | Topic | What remains to specify | Why it matters |
+|---|---|---|---|
+| O-01 | DB table ownership matrix | For each raw, canonical, aggregate, indicator, detection, run, event, audit and file table: owner, writer, readers, migration authority and DB role | Prevents privilege and service-boundary ambiguity |
+| O-02 | Provider-operation contract | Create/status/cancel resources; operation/batch IDs; batch states; raw reference metadata; partial completion; retries; idempotency keys; progress and error categories | Needed for API/Jobs interoperability |
+| O-03 | Provider operation auth | Jobs service identity, scopes, credential storage/rotation, local network exposure, audit | Secures internal provider gateway |
+| O-04 | Processing lifecycle contract | Exact status enums/transitions; resume/discard/cancel semantics; recovery state; lock/lease/fencing behavior | Required for safe restart and single-run guarantee |
+| O-05 | Retry selection | Stage/instrument/date-range combinations and dependency expansion behavior | Prevents unsafe partial retries |
+| O-06 | Durable publication | Outbox/inbox schema, task envelopes, deduplication key, late-ack behavior, dead-letter/replay controls | Makes task publication and recovery reliable |
+| O-07 | Progress event contract | Event names, sequence/version, timestamps, reconnect/replay, heartbeat and REST reconciliation | Prevents progress gaps |
+| O-08 | API route/OpenAPI detail | Exact routes, methods, request/response schemas, pagination, status codes, idempotency and versioning | This PRD lists resource families, not frozen endpoints |
+| O-09 | Candle correction policy | Accepted correction rules, provider/source priority, conflict resolution, correction retention and downstream recalculation propagation | Preserves canonical data correctness |
+| O-10 | Scanner query semantics | Structured scan schema, sync-query limits, async scan lifecycle, natural-language validation/error contract | Prevents unbounded synchronous work |
+| O-11 | Backtesting boundary | Define exact included basic historical-analysis features vs advanced simulation | Parent PRD is broader than confirmed first-release scope |
+| O-12 | Capability registry shape | Capability IDs, maturity/lifecycle values, enabled/disabled semantics, permissions | Avoids implying planned functions are callable |
+
+## 2. Other details to settle during design
+
+- Provider failover/source-priority policy for future multi-provider support.
+- Exact telemetry stack, retention, sampling, log levels and trace propagation (OpenTelemetry-style direction is confirmed).
+- Export formats, file validation, expiry and cleanup defaults.
+- API performance targets and benchmarks; existing numbers must be validated, not treated as proven.
+- Exact deletion approval thresholds and dependency-preview payload.
+- Exact public/internal error taxonomy and correlation metadata.
+- Whether and when to add streaming for provider batches (not required for first release).
+
+## 3. Explicitly deferred / backlog
+
+| Item | Status | Notes |
+|---|---|---|
+| Live tick ingestion, live candle construction and live distribution | Deferred (Q90) | Exclude from first-release acceptance criteria |
+| Real-time alerts and notification delivery | Deferred (Q91) | Depends on future live capabilities |
+| News aggregation and news-driven impact intelligence | Deferred from first technical-analysis-first release | Future platform roadmap |
+| Analyst research/opinion aggregation | Deferred from first release | Future platform roadmap |
+| Global-event intelligence | Deferred from first release | Future platform roadmap |
+| Advanced backtesting, portfolio and execution simulation | Deferred pending requirements | Basic historical pattern analysis/backtesting is included |
+| Detailed DB backup/DR technology and RPO/RTO | Backlog (Q40) | Basic safe backups remain a prerequisite before valuable data is at risk |
+| Streaming provider-data delivery | Deferred | Current model is persisted batches + bounded retrieval |
+| Automatic multi-provider failover | Later phase | Keep provider-neutral abstraction and provenance |
+| Advanced visual custom-pattern editor | Later phase | Registry/governance foundation comes first |
+| Multi-tenant SaaS, cloud scale-out and billing | Future phase | Local-first initial deployment |
+
+## 4. Do not reopen without new evidence
+
+These are already decided:
+- API alone connects to providers; Jobs does not.
+- API persists original raw provider responses.
+- Jobs has restricted DB writes only to assigned processing tables and read-only raw-data access.
+- API retains migration authority.
+- Redis + Celery is the initial durable task transport within the hybrid command/event/workflow model.
+- First release is technical-analysis-first.
+- Large historical provider pulls use durable asynchronous operations with persisted raw batches and bounded Jobs retrieval.
+- Live processing and real-time alerts are deferred.
+- Q95 was skipped, not confirmed.
+
+## 5. Cross-document alignment checklist
+
+- [ ] API PRD agrees with provider ownership and raw persistence.
+- [ ] Contracts removes Jobs-owned provider-adapter language and defines Jobs-to-API provider-data contract.
+- [ ] Contracts distinguishes durable task commands from domain events; Redis Pub/Sub is not described as durable queue.
+- [ ] Jobs PRD removes provider SDK/direct provider network access and reflects raw-data read-only + processing-table write permissions.
+- [ ] Parent AMI PRD labels technical-analysis-first release and moves deferred modules to later roadmap.
+- [ ] Table-level ownership/migration/access matrix is explicit.
+- [ ] API resource and OpenAPI definitions align with shared schemas.
+- [ ] Acceptance tests cover authorization, DB permissions, provider operation partial failures, queue recovery, idempotency and interrupted-run recovery.
+
+## 6. Next consolidation sequence
+
+1. Complete API PRD review against the source API PRD (not yet located in the available Library search results).
+2. Inspect the Jobs PRD before finalizing the API/Jobs boundary.
+3. Produce a concrete DB ownership matrix.
+4. Define provider-operation and processing-run contracts.
+5. Align shared Contracts README and schemas.
+6. Amend parent AMI PRD scope and architecture references.
+7. Review acceptance criteria and implementation readiness.
