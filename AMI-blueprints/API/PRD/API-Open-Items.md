@@ -20,6 +20,7 @@
 | O-10 | Scanner query semantics | Structured scan schema, sync-query limits, async scan lifecycle, natural-language validation/error contract | Prevents unbounded synchronous work |
 | O-11 | Backtesting boundary | Define exact included basic historical-analysis features vs advanced simulation | Parent PRD is broader than confirmed first-release scope |
 | O-12 | Capability registry shape | Capability IDs, maturity/lifecycle values, enabled/disabled semantics, permissions | Avoids implying planned functions are callable |
+| O-13 | Task/event naming scheme | Review all legacy event names against first-release commands, domain events and workflow transitions; define naming conventions and payload ownership | User confirmed full redesign during API–Jobs contract consolidation; legacy names are reference only until approved |
 
 ## 2. Other details to settle during design
 
@@ -71,7 +72,11 @@ These are already decided:
 - [ ] API resource and OpenAPI definitions align with shared schemas.
 - [ ] Acceptance tests cover authorization, DB permissions, provider operation partial failures, queue recovery, idempotency and interrupted-run recovery.
 
-## 6. Next consolidation sequence
+## 6. Reconciliation decisions confirmed after Q105
+
+- **Difference 4 — Queue/event naming:** User selected option C: revisit and redesign the complete task/event naming scheme as part of API–Jobs contract consolidation. Do not treat the original PRD event names as approved contracts. Preserve them as historical references; decide individually whether to retain, replace or defer them.
+
+## 7. Next consolidation sequence
 
 1. Complete API PRD review against the source API PRD (not yet located in the available Library search results).
 2. Inspect the Jobs PRD before finalizing the API/Jobs boundary.
