@@ -193,6 +193,8 @@ Keep these concepts distinct:
 
 Redis Pub/Sub alone must not be described as durable task delivery.
 
+The original PRD's event names are not approved contracts. The user confirmed that the complete task/event naming scheme must be reviewed and redesigned as part of API–Jobs contract consolidation. Preserve original names as historical reference only; retain, replace or defer each name after reviewing first-release workflows and deferred capabilities.
+
 ## 8. Scanner and analytical read APIs
 
 The API supports both natural-language scan requests and traditional structured filters.
