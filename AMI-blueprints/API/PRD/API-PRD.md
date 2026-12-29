@@ -1,0 +1,324 @@
+# Agentic Market Intelligence — API Product Requirements Document
+
+**Document:** API PRD  
+**Version:** 0.1.0 — consolidation baseline  
+**Status:** Draft for owner review; not implementation sign-off  
+**Updated:** 2026-12-29  
+**Scope:** API service only. Jobs internals remain in the separate Jobs PRD.
+
+## 1. Purpose and authority
+
+This document defines the user-facing and internal API responsibilities, service boundaries, requirements, and acceptance criteria for AMI.
+
+Decision authority:
+1. Explicitly confirmed user decisions in the API grilling handoff through Q105, including later confirmed architecture decisions and explicit deferrals.
+2. Parent AMI PRD for platform-wide intent where it does not conflict with later confirmed decisions.
+3. Existing API PRD for detail where compatible.
+4. Shared Contracts documentation for cross-repository payloads and interfaces, subject to the above.
+
+The handoff is preserved as decision history; it is not itself the API specification. Proposals and unresolved items must not be represented as confirmed.
+
+## 2. Product context and first-release scope
+
+AMI initially serves NSE and BSE active ordinary equities, including SME equities. The first provider integration is Upstox. The platform is designed to permit future provider integrations without requiring multi-provider failover in the first release.
+
+The first usable release is **technical-analysis-first**.
+
+Included:
+- Historical market-data ingestion and processing through API-owned provider connectivity.
+- Separate immutable raw provider observations and normalized/canonical market data.
+- Technical indicators and governed, versioned pattern definitions.
+- Market-wide scans and traditional filters.
+- Historical charts and technical overlays.
+- Historical pattern analysis and basic backtesting; advanced simulation/portfolio/execution modelling requires separate requirements.
+- Scan history, explainability and exports.
+- Processing control, durable run history, recovery and diagnostics.
+
+Deferred from the first release:
+- Live tick processing/distribution and live candle construction.
+- Real-time alert evaluation and delivery.
+- News aggregation/news-driven impact intelligence.
+- Analyst research/opinion aggregation.
+- Global-event intelligence.
+- Advanced backtesting and simulation.
+
+These are deferred capabilities, not cancelled product ambitions. See API-Open-Items.md for boundaries and dependencies.
+
+## 3. API responsibility and service boundaries
+
+### 3.1 Frontend
+- Communicates with the platform through the API only.
+- Does not connect directly to providers, database, or task broker.
+- Uses REST for commands, queries, durable status and history.
+- May use WebSocket/SSE for enabled progress notifications; stream disconnects never stop work.
+
+### 3.2 API
+The API owns:
+- Public HTTP API and authorized progress-notification surface.
+- Authentication, authorization, resource permissions and audit boundaries.
+- Broker/provider credentials, connection lifecycle and provider-specific adapters.
+- The only direct network/SDK integration with Upstox or any future market-data provider.
+- Controlled provider-operation requests, quotas, rate limits, validation, correlation and provider error mapping.
+- Persistence of original, unmodified provider responses in raw-provider storage.
+- Stable provider-operation and raw-data references exposed to Jobs.
+- API control-plane operations: processing triggers, run status/history, recovery/retry/cancel controls, bounded scanner queries, exports and capability metadata.
+- Reads of existing prepared timeframe datasets and persisted analytical results.
+- Database schema/migration authority.
+
+The API must not perform expensive historical calculations inline in ordinary request handlers.
+
+### 3.3 Jobs
+Jobs owns processing execution and algorithms, including normalization, candle aggregation, indicators, pattern detection, historical scans/backtests and other compute-heavy workflows.
+
+Jobs:
+- Does not include provider SDKs or connect directly to providers.
+- Retrieves API-persisted raw provider payloads directly from the shared database using a dedicated read-only role and bounded reads.
+- Writes only explicitly assigned Jobs-owned processing tables using a restricted DB role.
+- Cannot modify API-owned tables or raw provider records, run migrations, or alter schema.
+- Records checkpoints, processing outcomes, lineage and diagnostics in its owned tables and agreed run/workflow records.
+
+Detailed stage algorithms, worker internals and transformation mechanics belong in the Jobs PRD.
+
+### 3.4 Shared Contracts
+Shared Contracts owns provider-neutral schemas, enums, request/response DTOs, task payloads, event envelopes and stable cross-repository interfaces. It contains no runtime business logic, credentials or DB access.
+
+Provider-specific adapter implementation is internal to API. Jobs consumes an API-facing provider-data contract; it does not implement the provider adapter protocol.
+
+## 4. Market-data provider operations
+
+### 4.1 Provider connectivity
+- Upstox is the first provider.
+- API alone authenticates to and communicates with providers.
+- The design must be provider-neutral at the API-to-Jobs boundary.
+- Future providers may be added behind API-owned adapters.
+- Advanced source-priority and automatic failover policy remains later-phase/open.
+
+### 4.2 Durable asynchronous operation model
+Large historical pulls use the confirmed hybrid asynchronous model:
+1. API accepts a provider-operation request and creates a durable operation record.
+2. API returns a stable provider-operation ID.
+3. API fetches provider data in manageable batches, respecting provider quotas, rate limits and retry rules.
+4. API persists each original, unmodified response before exposing it downstream.
+5. Each raw batch has a stable raw_data_id linked to its parent operation.
+6. Jobs discovers or receives raw-data references and reads payloads from the DB in bounded chunks using read-only permission.
+7. Jobs processes batches idempotently and records batch/operation progress, checkpoints, outcomes and failures in Jobs-owned processing tables.
+8. API exposes durable operation status, progress, partial completion, failure and permitted recovery controls.
+
+Streaming is not a first-release requirement. A large synchronous API response or unbounded in-memory payload is not an acceptable substitute for bounded retrieval.
+
+### 4.3 Raw data and provenance
+- API is the sole writer to raw provider-response storage.
+- Raw payloads remain unmodified and distinct from normalized/canonical/derived data.
+- Preserve payload hash, provider identity, retrieval timestamp, request/response metadata, operation/batch IDs and correlation/run metadata.
+- Jobs cannot update, delete, overwrite or clean up raw records.
+- Retention, archive and deletion follow explicit API/data-governance policy and audit controls.
+- Canonical corrections and derived outputs must retain source lineage and version references.
+
+## 5. Database access and ownership
+
+One centralized, provider-independent historical market-data store is shared across broker accounts. Market-wide scans operate on this shared dataset and are not partitioned or duplicated by broker account.
+
+Confirmed access rules:
+- API retains schema and migration authority.
+- Jobs has a restricted DB role.
+- Jobs may write only explicitly assigned Jobs-owned processing tables.
+- Jobs may read raw provider data through a dedicated read-only permission.
+- Jobs cannot write API-owned tables or raw provider-response storage.
+- Jobs cannot execute schema migrations or alter database structures.
+- Enforce permissions through database roles/grants, not only application conventions.
+
+A complete table-by-table matrix (owner, writer, readers, migration authority and DB role) is an implementation-blocking documentation item and is tracked in API-Open-Items.md. Do not infer table ownership from service-level labels.
+
+## 6. Processing control and run lifecycle
+
+The API provides control-plane contracts for:
+- Manual processing trigger.
+- Resume of outstanding work from verified successful checkpoints by default for a user-requested processing action.
+- Targeted historical date-range/backfill requests.
+- Durable processing-run and aggregate processing-cycle history.
+- Run status, progress, stage/instrument/date-range diagnostics and last verified checkpoint.
+- Retry controls for eligible failed work, subject to dependencies and idempotency.
+- Cancellation/discard controls with safe termination semantics.
+- Recovery summary after unexpected interruption.
+
+Concurrency:
+- Only one processing run may execute at a time initially.
+- Enforce this as a system-level invariant, not merely a UI restriction.
+- A second start request while work is active must return a clear conflict/already-running response.
+
+Run history:
+- Preserve each run's actual outcome, including failed/partial runs.
+- Each retry is a separate traceable execution identity linked to the original run/cycle.
+- Also expose an aggregate processing-cycle view that can show eventual recovery/completion.
+- Do not rewrite historical failures as successes.
+
+Checkpoint and retry expectations:
+- Checkpoints identify stage + instrument + date/time range.
+- Preserve successful committed work and checkpoints.
+- Retries are idempotent and dependency-aware.
+- Users can inspect failed work and retry eligible subsets (e.g. failed stage, instrument or range), with dependency expansion semantics made explicit in the contract.
+
+Unexpected restart:
+- Detect stale RUNNING records using worker heartbeat/lease or equivalent liveness evidence.
+- Reconcile task ownership, locks and DB transaction state.
+- Mark abandoned execution as interrupted, preserve committed work and show a recovery summary.
+- Ask the user whether to resume or discard; do not silently auto-resume after restart.
+- Resume only from verified checkpoints.
+- Discard means abandon remaining work, not roll back successful committed work or erase audit history.
+- Cancellation must prevent stale workers from writing after ownership changes; use fencing/epoch tokens or an equivalent safeguard.
+
+Exact enums, transition graph, lease durations and error payloads remain contract-level open items.
+
+## 7. Durable task and event architecture
+
+The confirmed initial task transport/execution choice is Redis + Celery with durability configured for local Docker deployment.
+
+Requirements:
+- Redis transports executable background tasks; Celery workers execute Jobs.
+- Database is authoritative for workflow/run state, checkpoints, task identity and recovery history. Redis is not the sole source of truth.
+- Assume at-least-once delivery; do not claim exactly-once execution.
+- Consumers must be idempotent.
+- Use late acknowledgement/duplicate-safe handling where appropriate.
+- Use transactional outbox or equivalent reliable publication so committed state changes do not lose corresponding task/event publication.
+- Define inbox/deduplication where needed.
+- Provide bounded retries/backoff, dead-letter handling and controlled replay.
+- Carry correlation IDs and expose queue depth/age and failure metrics.
+- Keep broker implementation behind an abstraction for future replacement.
+
+Keep these concepts distinct:
+- **Command/task:** instruction to execute work.
+- **Event:** fact that has occurred.
+- **Workflow orchestration:** dependency and stage progression.
+- **Durable workflow state:** authoritative DB record.
+
+Redis Pub/Sub alone must not be described as durable task delivery.
+
+## 8. Scanner and analytical read APIs
+
+The API supports both natural-language scan requests and traditional structured filters.
+
+Natural-language flow:
+1. Interpret the user's request into a structured scan definition.
+2. Validate every field against governed schemas/enums and user permissions.
+3. Reject unknown or unsafe criteria.
+4. Execute a bounded query against existing persisted detections/indicators where possible.
+5. Return results with provenance, definition versions and explainability.
+
+The LLM must not generate arbitrary SQL or access database credentials.
+
+Execution boundary:
+- Bounded queries over existing prepared data/detections may be synchronous.
+- Expensive, market-wide historical or recomputation scans execute asynchronously through Jobs and return a durable run ID/status resource.
+- API read requests must not implicitly start ingestion, aggregation, indicator calculation or pattern scans.
+- Heavy scan results must be reproducible and linked to immutable run snapshots.
+
+API reads prepared timeframe data; Jobs prepares it. A chart or scanner read must not trigger data preparation.
+
+## 9. Technical definition governance and reproducibility
+
+API contracts must support:
+- Versioned indicator and pattern definitions.
+- Governed lifecycle and approval states for custom definitions.
+- Dependency graph and version-pinned dependencies.
+- Permission scopes for definition creation, modification, approval and execution.
+- Capability registry with lifecycle/maturity status; planned capabilities must not appear callable merely because they are documented.
+- Deterministic calculation-engine identity/version.
+- Immutable scan-run snapshots that record exact input data, definition versions and engine versions.
+- Explainable detections: supporting criteria, failed criteria, geometry/evidence and invalidation conditions.
+- Pattern overlap/relationship metadata where applicable.
+
+Arbitrary user code execution does not belong in API request handling. Isolated execution/resource governance belongs to Jobs/runtime; API defines access and control contracts.
+
+## 10. Progress and observability
+
+- REST is the durable source of truth for run status, history and progress snapshots.
+- WebSocket/SSE may notify clients of progress while connected.
+- Disconnecting a client must not stop work.
+- On reconnect, clients reconcile with REST before resuming notifications.
+- Progress records need stable run/cycle/task identifiers, sequence/version, timestamps and correlation IDs.
+- Structured logs, traces and metrics follow the confirmed OpenTelemetry-style direction.
+- Never expose provider tokens, secrets or credentials in logs, traces, errors or API responses.
+
+## 11. Exports, files and capabilities
+
+The API provides central report/export management and a central file registry/lifecycle contract:
+- Track export/report identity, owner/scope, status, format, creation, expiry and lifecycle.
+- Validate files and apply explicit cleanup/retention policies.
+- Large exports are asynchronous Jobs work.
+- Destructive deletion requires configurable explicit approval, impact preview, dependency checks and audit; no silent destructive cleanup.
+- Capability metadata exposes maturity/lifecycle separately from authorization and availability.
+
+## 12. Security and error handling
+
+The API is the trust boundary for frontend and provider operations. Requirements include:
+- Authentication and authorization on all public and internal operations.
+- Least-privilege service identities and DB roles.
+- Jobs-to-API authentication with scoped permissions.
+- Secure provider credential/token storage and rotation.
+- Secret redaction in logs and telemetry.
+- Rate limits, quotas, bounded payloads and request validation.
+- Correlation IDs and auditable administrative/recovery actions.
+- Consistent structured errors for validation, authorization, conflicts, provider limits, unavailable dependencies and partial operations.
+
+Exact Jobs service authentication mechanism, token rotation, local network exposure and detailed error taxonomy remain open.
+
+## 13. API surface — resource families to specify
+
+This consolidation baseline identifies resource families, not a finalized OpenAPI document or frozen route naming.
+
+| Resource family | Responsibility |
+|---|---|
+| Provider connections/status | Manage API-owned provider connection lifecycle and authorization |
+| Provider operations | Create, inspect, cancel/recover permitted asynchronous provider operations |
+| Raw-data references | Expose stable metadata/reference, not unbounded raw payload responses |
+| Instruments/universe | Query supported exchanges, active equity universe and instrument metadata |
+| Market data | Bounded reads of prepared canonical candles/timeframes and freshness/provenance |
+| Processing runs/cycles | Trigger, inspect, resume, retry, cancel/discard and recover processing |
+| Scanner definitions | Validate natural-language interpretation and traditional filter definitions |
+| Scan runs/results | Query existing detections synchronously when bounded; create async heavy/historical scan runs |
+| Patterns/indicators | Read governed definitions, versions, states and capabilities |
+| Detection history | Retrieve immutable detection/run snapshots and explanation metadata |
+| Exports/files | Create and inspect export jobs, file registry and lifecycle |
+| Capabilities | Report availability, maturity and lifecycle metadata |
+| Health/diagnostics | Read service health and operational diagnostics with appropriate authorization |
+
+Route names, methods, schemas, pagination, status codes and versioning must be defined in the API OpenAPI/Contracts work; do not infer them from this table.
+
+## 14. Non-functional requirements
+
+- Bounded request/response sizes and pagination for collections.
+- Predictable timeouts and explicit asynchronous operation IDs for long work.
+- Idempotency keys for repeatable commands where required.
+- Reproducible analytical results through immutable snapshots/version references.
+- Observability across API, provider operations, queue and Jobs.
+- Least privilege and auditable state changes.
+- Local-first Windows/Docker deployment is the initial operating context; future cloud scale-out must not alter ownership boundaries.
+- Performance targets must be benchmarked and treated as targets until validated.
+
+## 15. Acceptance criteria
+
+The API architecture/PRD is ready for implementation planning when:
+- API alone connects directly to providers; Jobs contains no provider SDK or direct provider network path.
+- API persists original raw provider responses and supplies stable raw-data references.
+- Jobs reads raw data with read-only access and writes only designated Jobs-owned tables.
+- Schema/migration authority and table-level ownership are documented and DB-enforced.
+- Provider operations have durable IDs, batch lifecycle, partial completion and bounded retrieval.
+- Redis + Celery transports durable tasks; DB state remains authoritative; at-least-once/idempotent behavior is tested.
+- Commands, events and workflow orchestration are distinct.
+- API reads do not start ingestion/preparation/scans implicitly.
+- Bounded scanner lookup and asynchronous heavy scan execution are separated.
+- Processing run/cycle history, single-run concurrency, checkpoint, retry, interruption and recovery contracts are documented.
+- Live processing and real-time alerts are excluded from first-release acceptance criteria.
+- Technical definition versioning, dependency governance, reproducibility and explainability are represented in contracts.
+- Exports/files and destructive deletion safeguards are defined.
+- OpenAPI and shared schemas have contract tests; integration tests cover provider gateway, queue failure, retries, restart recovery and permission boundaries.
+
+## 16. Source documents and related artifacts
+
+- API decision log: `Market-Intelligence-API-Grill-Decisions-and-Handoff-UPDATED-30.md` (Q1–Q105; preserve as history).
+- Architecture reconciliation baseline: `AMI-API-Architecture-Consolidation-Gap-Report-v1.6.md`.
+- Parent platform PRD: `AMIPlatform-PRD.md`.
+- Shared contracts baseline: `market-intel-contracts/README.md`.
+- Separate Jobs PRD: to be inspected and aligned before implementation sign-off.
+
+This PRD is a consolidation draft. Any uncertainty is explicitly tracked in `API-Open-Items.md`; it must not be silently converted into a requirement.
