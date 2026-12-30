@@ -21,6 +21,9 @@
 | O-11 | Backtesting boundary | Define exact included basic historical-analysis features vs advanced simulation | Parent PRD is broader than confirmed first-release scope |
 | O-12 | Capability registry shape | Capability IDs, maturity/lifecycle values, enabled/disabled semantics, permissions | Avoids implying planned functions are callable |
 | O-13 | Task/event naming scheme | Review all legacy event names against first-release commands, domain events and workflow transitions; define naming conventions and payload ownership | User confirmed full redesign during API–Jobs contract consolidation; legacy names are reference only until approved |
+| O-14 | Workflow control/execution contract | Define API-owned workflow control-plane fields and Jobs-owned stage orchestration fields, transitions, checkpoints and reporting contract | Hybrid ownership is confirmed; detailed state and message contracts remain to be specified |
+| O-15 | Scanner execution contract | Define validated scan-definition payload, Jobs execution request/result contract, run status/progress and bounded API read behavior | Jobs computational execution and API control/interpretation boundary are confirmed; payload details remain open |
+| O-16 | LLM interpretation contract | Define API LLM adapter/configuration, structured scan schema, validation failures and model/provider observability | API ownership of interpretation is confirmed; implementation and schema details remain open |
 
 ## 2. Other details to settle during design
 
@@ -74,7 +77,10 @@ These are already decided:
 
 ## 6. Reconciliation decisions confirmed after Q105
 
-- **Difference 4 — Queue/event naming:** User selected option C: revisit and redesign the complete task/event naming scheme as part of API–Jobs contract consolidation. Do not treat the original PRD event names as approved contracts. Preserve them as historical references; decide individually whether to retain, replace or defer them.
+- **Difference 4 — Queue/event naming:** User selected option C: redesign the complete task/event naming scheme as part of API–Jobs contract consolidation. Original names are historical references, not approved contracts.
+- **Difference 5 — Workflow orchestration:** User selected option C. API owns workflow control-plane responsibilities and Jobs owns execution orchestration/stage progression within API-authorized policy.
+- **Difference 6 — Scanner execution:** User selected option C. API validates and manages scan requests/status/results; Jobs performs computational scanning, indicator evaluation and pattern detection.
+- **Difference 7 — Natural-language interpretation:** User selected option A. API invokes the configured LLM, creates and validates the structured scan definition; Jobs executes it.
 
 ## 7. Next consolidation sequence
 
