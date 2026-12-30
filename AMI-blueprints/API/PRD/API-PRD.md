@@ -182,6 +182,16 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 
 
 
+
+### 5.5 Migration duration, time limits and long-running execution
+
+- Do not impose one arbitrary execution timeout on every migration. Define configurable time limits/expected-duration thresholds appropriate to the migration type and operation (for example, schema changes, index operations or large data transformations).
+- Long-running migrations should expose observable progress and use safe, durable checkpoints where the operation supports checkpointing or resumability.
+- If a migration exceeds its expected duration or configured threshold, raise an operational alert and investigate its execution state, database impact and progress.
+- A timeout or exceeded duration must not trigger blind termination. Before interruption, determine whether the operation can be safely stopped, whether it is transactional or non-transactional, and what recovery/checkpoint procedure applies.
+- Preserve the migration lock and durable execution state until the operation is confirmed safely stopped or reconciled. Resume only under the safe-recovery rules in Section 5.3.
+- Exact thresholds, alert routing and per-operation configuration remain implementation details under O-23.
+
 ## 6. Processing control and run lifecycle
 
 The API provides control-plane contracts for:
