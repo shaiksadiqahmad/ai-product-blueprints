@@ -202,11 +202,14 @@ The original PRD's event names are not approved contracts. The user confirmed th
 The API supports both natural-language scan requests and traditional structured filters.
 
 Natural-language flow:
-1. Interpret the user's request into a structured scan definition.
-2. Validate every field against governed schemas/enums and user permissions.
-3. Reject unknown or unsafe criteria.
-4. Execute a bounded query against existing persisted detections/indicators where possible.
-5. Return results with provenance, definition versions and explainability.
+1. API receives the user's request and invokes the configured LLM for interpretation.
+2. API converts the request into a structured scan definition.
+3. API validates every field against governed schemas/enums, capabilities and user permissions; invalid or unsupported criteria are rejected.
+4. API passes the validated definition to Jobs for computational scan execution.
+5. Jobs performs scanner computation, indicator evaluation and pattern detection, and persists processing outputs in its assigned tables.
+6. API exposes durable scan status and results with provenance, definition versions and explainability.
+
+Traditional structured-filter requests follow the same validation and execution boundary. API may perform bounded read/query operations over already persisted detections or indicators, but it does not perform computational scanning or pattern detection.
 
 The LLM must not generate arbitrary SQL or access database credentials.
 
