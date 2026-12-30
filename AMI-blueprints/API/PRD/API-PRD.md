@@ -626,8 +626,11 @@ Exact Jobs service authentication mechanism, token rotation, local network expos
 - User-facing queue information should include task type/category, lifecycle status, submission time and priority category where appropriate.
 - Provide estimated waiting time only when a defensible estimate is available; label it clearly as an estimate, expose uncertainty where useful and never present it as a guarantee. Omit the estimate when the system cannot calculate it reliably.
 - Authorized administrators may access a broader system-level queue and capacity view to diagnose backlog, worker availability, resource pressure, failures and scheduling bottlenecks, subject to role-based access and audit.
-- Queue visibility is informational: it does not grant permission to reprioritize, cancel, inspect payloads or access another user's work. Those actions require separate authorization.
-- Exact user-visible status vocabulary, ETA method/confidence, administrator roles, sensitive-field redaction, filtering and pagination remain open under O-31.
+- Queue visibility is informational and does not itself grant task-control permissions. Users may separately request priority changes only for their own tasks, subject to AMI policy and authorization; a request is not a guaranteed priority change.
+- The scheduler retains final authority to accept, limit, defer or reject a requested priority change based on task importance, urgent recovery/integrity work, fairness, quotas, concurrency and current resource capacity. User requests must not bypass scheduler policy or system resource ceilings.
+- Apply a priority change only where the task remains eligible for rescheduling. It must not force unsafe interruption/preemption of already executing work.
+- Record requested and effective priority, requester, decision/outcome and timestamps in durable task history; authorized administrators may apply operational overrides under audited policy.
+- Exact user-visible status vocabulary, ETA method/confidence, administrator roles, sensitive-field redaction, filtering/pagination and priority-change request/decision contract remain open under O-31 and O-30.
 
 
 ### User task cancellation
