@@ -9,6 +9,9 @@ Consumed by `market-intel-api`, `market-intel-jobs`, and `market-intel-frontend`
 
 ---
 
+## Decision tracking
+- [Contract Decision Register](./Contract-Decision-Register.md) — the single queue of unresolved owner questions, confirmed settlements, status and document-verification history. Work through it one question at a time; update it and the affected canonical artefacts after every settlement.
+
 ## Provider-specific reference
 
 - [Upstox Provider Reference](./Upstox-Provider-Reference.md) — Upstox-specific endpoints, request/response conventions, SDK surface, authentication, provider errors, rate limits and source register.
