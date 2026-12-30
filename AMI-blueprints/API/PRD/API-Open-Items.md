@@ -50,6 +50,8 @@
 
 | O-27 | Redis/Celery outage recovery and task reconciliation | Define broker-health detection and recovery thresholds; task publication/delivery/late-ack semantics; durable task identity and deduplication keys; pending/delivered/acknowledged/unfinished state reconciliation against database records; republish eligibility and task expiry; idempotent consumer behavior and stale-worker fencing; handling ambiguous outcomes and broker/database disagreement; dead-letter/replay and operator recovery controls | Keeps Redis/Celery as replaceable transport while preserving database authority and preventing lost or duplicated work |
 
+| O-28 | Granular Jobs task crash recovery | Define independently recoverable work-unit granularity (e.g. instrument and date/time range); durable per-unit completion/commit verification; checkpoint-to-unit mapping; retry/recompute eligibility for uncertain or uncommitted units; stable unit identities and idempotent writes; worker lease/heartbeat and fencing semantics; partial-batch/run status and recovery summary contract | Avoids restarting completed work while preventing duplicate writes and stale-worker corruption after a worker crash |
+
 ## 3. Explicitly deferred / backlog
 
 | Item | Status | Notes |
