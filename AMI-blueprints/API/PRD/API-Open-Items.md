@@ -48,6 +48,8 @@
 
 | O-26 | Jobs resilience and recovery during database outages | Define database-health detection and failure thresholds; safe-stop boundaries for each processing stage; transaction/batch commit semantics; checkpoint durability and consistency validation; treatment of in-memory/uncommitted work; idempotent retry/recompute scope; recovery status transitions and operator intervention when durable state is inconsistent; readiness checks before resuming | Prevents false completion, data corruption and duplicate effects when PostgreSQL becomes unavailable |
 
+| O-27 | Redis/Celery outage recovery and task reconciliation | Define broker-health detection and recovery thresholds; task publication/delivery/late-ack semantics; durable task identity and deduplication keys; pending/delivered/acknowledged/unfinished state reconciliation against database records; republish eligibility and task expiry; idempotent consumer behavior and stale-worker fencing; handling ambiguous outcomes and broker/database disagreement; dead-letter/replay and operator recovery controls | Keeps Redis/Celery as replaceable transport while preserving database authority and preventing lost or duplicated work |
+
 ## 3. Explicitly deferred / backlog
 
 | Item | Status | Notes |
