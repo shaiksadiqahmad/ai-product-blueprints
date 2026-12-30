@@ -56,6 +56,9 @@
 | O-29 | Exclusive Jobs task ownership, leases and fencing | Define task/work-unit ownership identity; lease duration and renewal/heartbeat policy; expiry and takeover rules; fencing-token generation, propagation and enforcement at every write boundary; behavior for paused/network-partitioned workers; coordination with retries, checkpoints and idempotency; contention handling, observability and operator recovery | Prevents duplicate concurrent execution and stale workers from corrupting results after redelivery, timeout or takeover |
 
 
+
+| O-30 | Jobs scheduling priorities, fairness and resource-aware admission | Define task priority classes and precedence (including urgent recovery); interactive versus background service objectives; per-user/account fairness and anti-monopolization; starvation prevention/aging; CPU, memory, database, provider and worker capacity signals; resource estimation and admission thresholds; concurrency/reserved-capacity policies; preemption or safe-yield rules; maintenance windows; priority override authorization and audit; measurable scheduling/service objectives | Balances responsive user operations, reliable recovery and large background workloads without starving tasks or exhausting shared capacity |
+
 ## 3. Explicitly deferred / backlog
 
 | Item | Status | Notes |
