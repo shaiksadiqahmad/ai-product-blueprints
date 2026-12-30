@@ -42,6 +42,8 @@
 - Exact public/internal error taxonomy and correlation metadata.
 - Whether and when to add streaming for provider batches (not required for first release).
 
+| O-24 | API rate limits, quotas and capacity protection | Define endpoint/operation categories and per-category thresholds/time windows; user/account quota dimensions; system-wide capacity/admission controls; concurrency limits for expensive scans, backfills and other resource-intensive work; fairness across users; service-identity policies; structured rate-limit/capacity responses and retry guidance; behavior when capacity tightens; ensure accepted durable async operations are not silently dropped or misrepresented | Protects shared API/provider/Jobs resources and prevents one user from monopolizing capacity |
+
 ## 3. Explicitly deferred / backlog
 
 | Item | Status | Notes |
