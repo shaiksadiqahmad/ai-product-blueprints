@@ -229,6 +229,25 @@ Execution boundary:
 
 API reads prepared timeframe data; Jobs prepares it. A chart or scanner read must not trigger data preparation.
 
+### 8.2 Saved scanners
+
+The first release supports user-managed saved scanner definitions:
+- Save validated scanner definitions.
+- List and retrieve saved definitions.
+- Update saved definitions.
+- Manually execute a saved definition through the normal scan validation and Jobs execution boundary.
+- Delete a saved definition only through an explicit user-initiated action.
+
+Scheduled execution and automatic alerts for saved scanners are deferred.
+
+Deletion and recovery policy:
+- AMI must not automatically delete active saved scanners through retention jobs, cleanup, storage optimisation or other background policies.
+- An explicitly deleted scanner is moved to a recycle bin and remains restorable for 45 days.
+- After the 45-day recovery period, the item may be permanently deleted.
+- The user may explicitly request permanent deletion before the 45-day period ends, subject to clear confirmation.
+- Restore, delete and permanent-delete actions must be authorized, attributable to the user and auditable.
+- The 45-day expiry applies only after the user has explicitly moved the scanner to the recycle bin; it is not permission to delete active saved scanners.
+
 ## 9. Technical definition governance and reproducibility
 
 API contracts must support:
@@ -289,7 +308,7 @@ This consolidation baseline identifies resource families, not a finalized OpenAP
 | Instruments/universe | Query supported exchanges, active equity universe and instrument metadata |
 | Market data | Bounded reads of prepared canonical candles/timeframes and freshness/provenance |
 | Processing runs/cycles | Trigger, inspect, resume, retry, cancel/discard and recover processing |
-| Scanner definitions | Validate natural-language interpretation and traditional filter definitions |
+| Scanner definitions | Validate natural-language interpretation and traditional filter definitions; manage saved scanner definitions and recycle-bin lifecycle |
 | Scan runs/results | Query existing detections synchronously when bounded; create async heavy/historical scan runs |
 | Patterns/indicators | Read governed definitions, versions, states and capabilities |
 | Detection history | Retrieve immutable detection/run snapshots and explanation metadata |
