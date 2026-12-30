@@ -285,6 +285,8 @@ The first release includes historical pattern analysis and basic hypothetical ba
 - If the user changes inherited criteria such as pattern or timeframe, AMI retains the original selected stock list and does not automatically rerun the scan or replace that list.
 - The user may explicitly request a fresh scan using the changed criteria. Only that explicit action may refresh the stock selection from the new scan results.
 - The backtesting workflow must therefore support both direct stock selection and scan-result handoff; it must not be architecturally dependent on the scanner.
+- A single backtest run may include multiple independently evaluated patterns; results must remain separately identifiable for each pattern.
+- Combining multiple patterns and indicators through logical operators (for example, AND/OR strategy composition) is not included in this basic multi-pattern capability. Treat it as a separate advanced capability requiring its own requirements and validation rules.
 - The system evaluates the selected stocks and conditions against historical market data and reports the resulting historical outcomes.
 - Backtesting is analytical/simulated only; it must not place, route or execute real trades.
 - Portfolio-level strategy simulation, capital allocation/position-sizing models and detailed brokerage, tax and slippage modelling are outside this confirmed first-release scope and require separate requirements.
