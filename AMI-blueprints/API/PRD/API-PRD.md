@@ -332,6 +332,14 @@ When a user explicitly requests historical data for an interval that overlaps ca
 
 The confirmed policy is missing-range-only retrieval. Exact overlap detection, usable-data criteria, concurrent request coalescing and no-work response semantics remain contract details under O-22.
 
+### 8.9 Candle usability for backfill gap detection
+
+For explicit missing-range backfill, a stored candle counts as present only when it passes the applicable data-quality checks:
+- Candles that are absent or fail the applicable usability/quality criteria are treated as gaps eligible for backfill.
+- Mere database presence must not cause an incomplete or invalid candle to be treated as complete usable market data.
+- Preserve the original record and its quality/provenance history; backfill must not silently overwrite it. Any replacement/correction behavior must follow a separately defined correction policy.
+- The exact quality rules and handling when a provider returns another unusable candle remain contract details.
+
 ## 9. Technical definition governance and reproducibility
 
 API contracts must support:
