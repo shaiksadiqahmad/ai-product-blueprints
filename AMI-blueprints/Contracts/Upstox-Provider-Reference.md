@@ -775,3 +775,15 @@ The following is AMI's handling policy; it is not a claim that Upstox guarantees
 This policy distinguishes useful partial data from completion of the user's full request: AMI may retain useful valid candles while still reporting that the requested dataset is incomplete. A later recovery/retry may complete the outstanding ranges and transition the operation according to the durable operation-state contract.
 
 The provider-operation contract remains the place to define the exact cross-service status enum, transitions, retry exhaustion policy, progress fields and recovery semantics. This provider reference records the confirmed Upstox integration handling and does not independently redefine those shared contract schemas.
+
+### 19.9 AMI timestamp normalization policy
+
+The following is the confirmed AMI ingestion/contract policy for Upstox candle timestamps:
+
+1. Preserve the original Upstox response body unchanged in raw provider storage before mapping.
+2. Parse the candle timestamp as an offset-aware timestamp. The official example uses an ISO-8601 value with an explicit `+05:30` offset; do not infer a timezone if an offset is absent or ambiguous.
+3. Store the canonical AMI candle timestamp in UTC.
+4. Retain the original timestamp text/representation and supplied offset in provenance where needed for auditability and provider reconciliation.
+5. If the timestamp is missing, malformed or cannot be parsed unambiguously with its offset, reject or quarantine that candle and record a data-quality diagnostic. Never silently guess a timezone or substitute one.
+
+This is AMI's normalization policy; it does not imply that the provider response itself is rewritten or that the SDK's generic candle tuple has a strongly typed timestamp property.
