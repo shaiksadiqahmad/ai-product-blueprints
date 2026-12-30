@@ -173,6 +173,11 @@ These are already decided:
 - Define retention periods by audit category, legal/compliance constraints and authorized disposition/deletion procedures. Append-only during the retention period must not be interpreted as indefinite retention.
 - Record and authorize audit searches, reads, exports and any approved disposition; protect those meta-audit records as well.
 - Define monitoring, alerts and investigation procedures for suspected tampering, missing events, integrity-check failures or unauthorized access.
+- Select a practical, lightweight first-release audit-storage destination that is operationally separate from the main application PostgreSQL database; document the trust boundary and ensure application-database corruption or excessive database privileges do not automatically compromise the audit trail.
+- Define independent authentication, authorization, administration and credential/key management for the audit destination, with separation of duties from main application database administration.
+- Define reliable audit-event delivery from API/Jobs to the destination (including buffering/outbox where appropriate, retries, deduplication, ordering/sequence guarantees and detection of missing events); audit delivery failure must not silently discard security events.
+- Define behavior during audit-storage/network outages, including bounded local buffering or durable staging, capacity limits, alerting, recovery/replay and fail-safe handling for security-critical operations when audit evidence cannot be durably recorded.
+- Define independent backup, disaster recovery, restore testing and verification for the audit destination and integrity evidence.
 - Test that ordinary application/service identities and routine administrators cannot silently alter or erase audit history.
 
 ### O-33 — User task pause and resume contract
