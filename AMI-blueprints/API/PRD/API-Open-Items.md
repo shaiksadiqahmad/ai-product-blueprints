@@ -129,6 +129,14 @@ These are already decided:
 
 
 
+### O-34 — Jobs-to-API service authentication
+
+- Define the service credential/token issuance and validation mechanism for Jobs calling API; credentials must be short-lived and cryptographically verifiable.
+- Define least-privilege scopes/permissions for each Jobs-to-API operation; reject unauthorized or out-of-scope calls.
+- Specify automated credential rotation, expiry, revocation and emergency compromise response without embedding long-lived secrets in images or source control.
+- Define secure local Windows/Docker development bootstrap and production/cloud identity integration without weakening the production security baseline.
+- Define service-network exposure, TLS requirements, secret storage/injection, audit fields and failure behavior when credentials expire, rotate or are revoked.
+
 ### O-33 — User task pause and resume contract
 
 - Define which task types support pause/resume and the safe checkpoint boundaries for each; tasks that cannot safely pause must return a clear unsupported/not-safe outcome.
