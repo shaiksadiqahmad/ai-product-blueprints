@@ -25,7 +25,7 @@ For each question:
 
 | Queue | Source | Topic / owner question | Status | Notes |
 |---|---|---|---|---|
-| C-001 | Upstox Reference §19.5; Contracts PRD §7.1, §7.2 | **Timestamp normalization:** Should AMI preserve the original provider timestamp, parse it as an offset-aware value, store the canonical candle timestamp in UTC, retain original offset/representation as provenance where needed, and reject/quarantine unparseable timestamps rather than guessing a timezone? | PENDING | Proposal discussed; owner confirmation still required. |
+| C-001 | Upstox Reference §19.5, §19.9; Contracts PRD §7.2 | **Timestamp normalization:** Preserve original provider timestamp/response; parse offset-aware; store canonical timestamp in UTC; retain original representation/offset as provenance where needed; reject/quarantine unparseable or ambiguous timestamps without guessing a timezone. | SETTLED | Owner approved 2026-12-30. Canonical policy recorded in Contracts PRD §7.2 and Upstox Provider Reference §19.9. |
 | C-002 | API O-02; Upstox Reference §19.8 | **Partial provider success:** How should provider batch partial results, valid/rejected candles, retry/reconciliation and overall operation completion be represented? | PARTIALLY SETTLED | Upstox-specific policy confirmed and recorded in Upstox Reference §19.8. Shared provider-operation states/transitions and exact fields remain open. |
 | C-003 | API O-21; Contracts PRD §7.2 | **Canonical candle model:** What exact fields, types, precision, units, nullability, source/provenance and quality fields must a canonical candle contain? |
 | C-004 | API O-09; Contracts PRD §7.2 | **Candle corrections and versions:** What qualifies as a correction, how are competing provider observations resolved, how are prior versions retained, and how is downstream recalculation/lineage represented? |
@@ -89,7 +89,7 @@ For each question:
 
 | Date | Queue item | Outcome | Documents updated and verified |
 |---|---|---|---|
-| 2026-12-30 | C-001 | Asked previously; timestamp normalization proposal remains pending owner confirmation. | No settlement recorded. |
+| 2026-12-30 | C-001 | **SETTLED:** Owner approved offset-aware parsing, canonical UTC storage, preservation of original representation/offset as provenance, and rejection/quarantine of missing, malformed or ambiguous timestamps without timezone guessing. | `Contracts-PRD.md` §7.2 and `Upstox-Provider-Reference.md` §19.9 updated and re-fetched for verification. |
 | 2026-12-30 | C-002 | Upstox partial-success handling confirmed; shared operation contract remains open. | `Upstox-Provider-Reference.md` §19.8 was already saved and verified before this register was created. |
 
 ## 6. Related documents
