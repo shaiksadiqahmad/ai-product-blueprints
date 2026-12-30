@@ -321,6 +321,17 @@ When a chart request identifies missing or unavailable candle ranges:
 
 This is user-controlled backfill, not automatic repair on chart reads. Exact request parameters, authorization rules, duplicate/coalescing behavior and UI refresh semantics remain to be specified under O-22.
 
+### 8.8 Overlapping historical-data backfill requests
+
+When a user explicitly requests historical data for an interval that overlaps candles already stored:
+- API/provider-operation planning must compare the requested interval with the existing usable dataset and identify only the missing ranges.
+- Fetch only those missing ranges; do not re-fetch already-present candles merely because they fall inside the requested interval.
+- Preserve existing stored candles and their provenance. Any correction or refresh of existing data must be a separate, explicitly defined operation rather than an implicit side effect of gap backfill.
+- If no missing range exists, do not issue an unnecessary provider request; return a clear no-work/already-available outcome.
+- The resulting fetch remains a durable provider operation, subject to authorization, provider limits, batching, retry and idempotency rules.
+
+The confirmed policy is missing-range-only retrieval. Exact overlap detection, usable-data criteria, concurrent request coalescing and no-work response semantics remain contract details under O-22.
+
 ## 9. Technical definition governance and reproducibility
 
 API contracts must support:
