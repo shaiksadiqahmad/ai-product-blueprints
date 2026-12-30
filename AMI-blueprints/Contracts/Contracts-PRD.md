@@ -1,0 +1,439 @@
+# Agentic Market Intelligence — Shared Contracts PRD
+
+**Document:** Shared Contracts PRD  
+**Version:** 0.1.0 — initial consolidation baseline  
+**Status:** Draft for owner review; not implementation sign-off  
+**Updated:** 2026-12-30  
+**Scope:** Cross-repository contracts consumed by AMI API, AMI Jobs and AMI Frontend.
+
+---
+
+## 1. Purpose
+
+This document defines the requirements, ownership rules and governance for AMI's shared contracts.
+
+AMI is developed across independently maintained components. Those components must agree on identifiers, data shapes, operation semantics, event/task payloads, status meanings and compatibility rules. Shared Contracts provides the canonical, versioned definitions for those cross-component agreements.
+
+This document is the product/requirements authority for the Shared Contracts workstream. It does not replace the API PRD, Jobs PRD or platform PRD, and it does not define runtime business logic.
+
+### 1.1 Authority and conflict resolution
+
+Apply the following order when interpreting requirements:
+
+1. Explicitly confirmed AMI owner decisions and later confirmed architecture decisions.
+2. The current API PRD for API responsibilities, provider operations, database ownership, workflow control and first-release scope.
+3. The current Jobs PRD for Jobs execution and processing responsibilities.
+4. The parent AMI platform PRD where it does not conflict with later confirmed decisions.
+5. This Shared Contracts PRD for cross-repository contract requirements and governance.
+6. The Contracts README and individual contract artefacts, which must conform to the higher-level documents above.
+
+A contract must not turn a proposal, example, reserved identifier or unresolved item into an approved requirement. Where sources conflict or an essential detail is unresolved, record the conflict/open item and resolve it before marking the affected contract stable.
+
+---
+
+## 2. Goals
+
+Shared Contracts must:
+
+- Establish one canonical vocabulary for values exchanged across AMI components.
+- Define stable, provider-neutral request, response, data, task and event payloads.
+- Make ownership, producer, consumer, lifecycle and compatibility explicit.
+- Prevent silent differences between Python API/Jobs code and TypeScript Frontend code.
+- Support schema validation and generated language types.
+- Support independently deployed components through explicit compatibility and versioning.
+- Distinguish first-release supported capabilities from future or reserved capabilities.
+- Preserve data provenance, lineage, quality and operation identity where those affect interpretation.
+- Make contract changes reviewable, testable and traceable.
+
+## 3. Non-goals
+
+The Contracts repository/package must not contain:
+
+- Runtime business logic or algorithm implementations.
+- HTTP endpoint implementations or UI components.
+- Database connections, database access code, migrations or deployment runners.
+- Provider SDKs, provider-specific adapters, broker credentials or secrets.
+- Jobs worker implementation or scheduling internals.
+- AI prompts, model credentials or unrestricted AI execution logic.
+- A second source of truth for product decisions already governed by the PRDs.
+
+A shared interface may describe a boundary; it must not move implementation ownership across that boundary.
+
+---
+
+## 4. Consumers and ownership
+
+The initial consumers are:
+
+| Consumer | Contract responsibilities |
+|---|---|
+| AMI API | Validates public/API-facing DTOs; owns provider-operation requests and provider-data handoff; publishes authorised Jobs commands; exposes public responses. |
+| AMI Jobs | Consumes approved task and raw-data-reference contracts; emits processing outcomes and agreed events; implements the shared pattern-detector interface where applicable. |
+| AMI Frontend | Uses shared enums and API DTOs to build requests and render responses; does not connect to the database, Redis/Celery or providers. |
+
+### 4.1 Contract ownership
+
+Every contract must declare:
+
+- Contract identifier and version.
+- Business/technical owner.
+- Producer and consumer(s).
+- Direction of exchange.
+- First-release status: active, deferred, reserved or retired.
+- Compatibility expectations.
+- Source PRD section or decision/open-item reference.
+- Validation and test coverage.
+
+The API owns provider connectivity, provider credentials, provider-specific adapter implementations and raw provider-response persistence. Shared Contracts defines only the provider-neutral API-to-Jobs handoff.
+
+The API owns workflow control, authorisation, durable operation identity and user-visible lifecycle. Jobs owns execution orchestration, stage progression, checkpoints and compute. Shared Contracts defines the messages and data exchanged at this boundary; it does not change those ownership rules.
+
+---
+
+## 5. First-release contract scope
+
+### 5.1 Required first-release contract families
+
+The first-release contract work should cover:
+
+1. Canonical exchange, instrument and timeframe identifiers.
+2. Candle and market-data quality representations.
+3. Provider-operation request/status/result DTOs and raw-data references.
+4. Scan-definition request and validation structures.
+5. Pattern type, pattern state and pattern-detection result structures for enabled patterns.
+6. Indicator identifiers and typed indicator values where shared across components.
+7. Durable operation/task identifiers, lifecycle status and progress representations.
+8. API-to-Jobs command/task envelopes and Jobs-to-API processing outcome/event envelopes.
+9. Common error, validation and correlation metadata used across service boundaries.
+10. API-facing response DTOs needed by the Frontend for first-release screens.
+
+The exact field-level definitions are to be designed and reviewed in the individual schemas. This list does not approve any existing example payload as final.
+
+### 5.2 Deferred and future contract families
+
+The repository may reserve space for future capabilities, but their presence must not imply first-release availability.
+
+The following are deferred from first release under the API PRD:
+
+- Live tick distribution and live candle construction.
+- Automatic alert evaluation and notification delivery.
+- News aggregation and news-driven impact intelligence.
+- Analyst research/opinion aggregation.
+- Global-event intelligence.
+- Advanced portfolio-level modelling and detailed execution-cost simulation.
+
+Schemas or enum values for deferred features must be clearly marked as deferred/reserved and must not be exposed as active GUI choices or accepted as executable first-release requests unless a capability registry explicitly marks the capability implemented and enabled.
+
+---
+
+## 6. Canonical identifiers and enums
+
+Shared enums are the canonical vocabulary wherever the same concept crosses repository boundaries. Consumers must not independently invent alternative spellings or meanings.
+
+Initial enum families proposed for reconciliation include:
+
+- Exchange and instrument classification.
+- Timeframes.
+- Pattern types and pattern states.
+- Operation/task states and stage states.
+- Data quality states.
+- Provider-operation states and error categories.
+- Indicator identifiers.
+- Alert-definition types and statuses.
+- Event types and severity where required by an active contract.
+- Sentiment and impact categories only when their corresponding future capability is approved.
+
+### 6.1 Pattern maturity and capability gating
+
+A declared pattern identifier does not automatically mean that the detector is implemented or enabled.
+
+- Preserve the canonical pattern vocabulary required by the platform roadmap.
+- The first 12 v1 patterns are the initial implemented set identified by the parent PRD.
+- Other pattern identifiers may be reserved for future compatibility.
+- API, Jobs and Frontend must consult an explicit capability/maturity representation before exposing a pattern as selectable, executable or supported.
+- A request for a reserved or disabled pattern must be rejected with a clear, machine-readable unsupported/disabled-capability response.
+- Pattern state meanings must remain consistent across detection, filtering, API responses and UI rendering. In particular, DEVELOPING must not be represented as CONFIRMED.
+
+The exact capability-registry schema and first-release pattern list must be reconciled against the authoritative pattern catalogue before implementation.
+
+### 6.2 Timeframe semantics
+
+Timeframe identifiers must be canonical and unambiguous. Contracts must distinguish provider-supported intervals from intervals aggregated internally. Timestamp units, timezone conventions, candle-boundary semantics and calendar/session assumptions must be documented rather than inferred from labels.
+
+---
+
+## 7. Data contracts
+
+### 7.1 General schema requirements
+
+Every shared data schema must define:
+
+- Stable field names and types.
+- Required versus optional fields.
+- Nullability and default semantics.
+- Identifier format and uniqueness scope.
+- Timestamp format and timezone.
+- Numeric precision and units.
+- Enum constraints.
+- Validation constraints and cross-field invariants.
+- Version and compatibility policy.
+- Examples that are explicitly labelled as examples.
+
+Do not use ambiguous fields such as generic `status`, `timestamp`, `value` or `type` without documenting their precise meaning and scope.
+
+### 7.2 Market data and candles
+
+Candle contracts must distinguish original provider observations from normalized/canonical candles and derived/aggregated candles.
+
+They must support the required instrument, exchange, timeframe, OHLCV, timestamp, source/provenance and quality information. Open interest is optional where available and applicable.
+
+Data contracts must preserve lineage/version references so derived or corrected data can be traced to source observations and processing versions. They must not imply that Jobs can update or overwrite API-owned raw provider records.
+
+Missing, invalid, incomplete and quality-rejected data must be represented explicitly. Consumers must not fabricate candles or silently treat a missing interval as a valid candle.
+
+The precise correction/version model remains subject to API PRD O-09 until resolved.
+
+### 7.3 Provider operation and raw-data handoff
+
+The provider-operation contract is provider-neutral and API-owned at the operational boundary.
+
+It must define, as applicable:
+
+- Durable provider-operation ID and operation type.
+- Request scope and bounded date/time or instrument range.
+- Provider identity without exposing credentials.
+- Operation lifecycle and progress representation.
+- Stable batch identity and raw-data ID.
+- Retrieval timestamps and non-secret request/response metadata.
+- Payload hash/integrity metadata.
+- Correlation and parent/child operation references.
+- Retryable versus non-retryable failure information.
+
+The raw-data reference must give Jobs enough information to locate and read the API-persisted payload from the shared database using its dedicated read-only role and bounded reads. It must not contain provider credentials or require Jobs to call a provider.
+
+API persists the original unmodified provider response before publishing a reference for downstream processing. Jobs reads raw payloads and writes only its assigned processing tables.
+
+### 7.4 Scan and pattern contracts
+
+Scan-definition contracts must be sufficiently explicit for API validation and deterministic Jobs execution. They must represent the requested universe, exchange, instruments or selection source, patterns, timeframe, lookback/range, pattern states, filters and relevant execution options as applicable.
+
+Natural-language output is not trusted as an executable contract. API validates and normalizes the proposed definition, rejects unsupported values and obtains user clarification/confirmation where needed before execution.
+
+Pattern-detection results must provide stable instrument/pattern/timeframe identity, detection interval and timestamp, state, confidence semantics, algorithm/version references, input-data lineage and structured geometry/evidence required by the chart and explanation UI.
+
+Confidence must have a documented range and interpretation. It must not be represented as a probability unless the detector methodology supports that interpretation.
+
+### 7.5 Common errors and correlation
+
+Cross-component contracts must define a consistent error envelope for validation failures, authorization failures, missing resources, conflicts, rate limits, unavailable dependencies, unsupported capabilities and processing failures.
+
+The final public HTTP status mapping and detailed API error taxonomy are governed by API PRD O-08. Internal task/event failure categories must remain distinguishable from public HTTP status codes.
+
+Where applicable, errors and messages must carry correlation ID, operation/task ID, stable machine-readable code, safe human-readable message, retryability guidance and structured field details. Never expose secrets, provider tokens, internal stack traces or sensitive payloads in public error messages.
+
+---
+
+## 8. Task, event and workflow contracts
+
+### 8.1 Commands/tasks versus events
+
+A command/task requests that a consumer perform work. An event records a fact that has already occurred. They must be distinct contract types with distinct naming and lifecycle semantics.
+
+The previous event names in historical README examples are not approved contracts. The complete API–Jobs command/task/event catalogue must be designed and accepted as part of this workstream.
+
+### 8.2 Required envelope metadata
+
+Each approved command or event must document, as applicable:
+
+- Unique message ID.
+- Contract name and schema version.
+- Producer and intended consumer.
+- Durable operation/workflow/task reference.
+- Correlation and causation references.
+- Creation timestamp in UTC.
+- Payload.
+- Delivery and acknowledgement semantics.
+- Idempotency/deduplication key or rule.
+- Retryability and failure/dead-letter handling.
+- Security classification and permitted data.
+
+### 8.3 Delivery and reliability
+
+PostgreSQL-backed records are authoritative for workflow/task identity and state. Redis/Celery is transport, not the source of truth.
+
+The design must account for at-least-once delivery, idempotent consumers, reliable publication through a transactional outbox or equivalent, deduplication/inbox handling where required, bounded retries/backoff, dead-letter handling and controlled replay.
+
+A duplicate message must not cause duplicate committed business effects. A transport acknowledgement must not be mistaken for completion of the underlying operation.
+
+### 8.4 Workflow authority
+
+API authorises and controls the durable workflow lifecycle and user-facing status. Jobs executes authorised work, owns stage progression and checkpoints, and reports execution outcomes. Jobs must not override API authorisation, cancellation or other workflow-control decisions.
+
+Provider-fetch commands, provider credentials and provider connectivity remain API-owned. Do not create Jobs commands that require Jobs to fetch provider data directly.
+
+---
+
+## 9. Versioning and compatibility
+
+Shared contracts must use explicit semantic versioning and a documented compatibility policy.
+
+- PATCH: compatible corrections to documentation, examples or validation that do not change accepted/rejected payload semantics.
+- MINOR: backward-compatible additions, such as optional fields or new independently supported enum values, subject to consumer tolerance rules.
+- MAJOR: breaking changes, including removing/renaming fields or values, changing field meaning/type, or making an existing optional field required.
+
+The precise compatibility classification must consider real consumer behaviour. Adding an enum value is not automatically safe if an older consumer rejects unknown values; consumers must document whether they tolerate, preserve or reject unknown values.
+
+Every contract artefact must declare its schema version or be governed by a clearly documented package-level version. Producers and consumers must pin and test compatible versions. Breaking changes require a coordinated consumer upgrade plan; do not assume all three repositories deploy atomically.
+
+A changelog must record contract changes, affected consumers, migration guidance and deprecation/removal plans. Public API versioning (for example, /api/v1/) is separately governed by the API PRD and must not be conflated with the shared package version.
+
+---
+
+## 10. Generated language types and source of truth
+
+Where JSON Schema is selected as the canonical schema source:
+
+- JSON Schema is authoritative for payload structure.
+- Python/Pydantic and TypeScript types are generated from the canonical schema.
+- Generated files must not be hand-edited.
+- Generation must be deterministic and checked in CI for drift.
+- Generated code must preserve constraints that can be represented in the target language; unsupported constraints require explicit runtime validation and tests.
+
+The source format for each contract family must be stated. Do not maintain independently edited JSON Schema, Python and TypeScript definitions as competing sources of truth.
+
+---
+
+## 11. Validation, testing and CI
+
+The Contracts project must provide automated checks for:
+
+1. JSON/schema syntax and meta-schema validity.
+2. Enum uniqueness and canonical spelling.
+3. Cross-reference validity between schemas and enums.
+4. Required metadata and version declarations.
+5. Producer/consumer compatibility fixtures.
+6. Generated Python and TypeScript drift.
+7. Serialization/deserialization and boundary-value behaviour.
+8. Unknown enum values and unsupported capability handling.
+9. Task/event envelope requirements and payload validation.
+10. Security checks preventing secrets and prohibited sensitive fields from entering contracts.
+11. First-release/deferred capability gating.
+12. Backward-compatibility checks for supported contract versions.
+
+API, Jobs and Frontend should each run consumer-facing contract tests in their own CI. A shared contract change is not complete merely because the central schema repository passes its own tests.
+
+---
+
+## 12. Security and privacy requirements
+
+Contracts must not carry passwords, access tokens, refresh tokens, private keys, client secrets or raw authentication headers.
+
+Use opaque references for sensitive resources and payloads where possible. Provider-specific secrets remain in API-controlled credential storage and are never sent to Jobs or Frontend.
+
+Data exchanged across services must be minimised to what the consumer needs. Contracts must identify sensitive fields and define whether they may be logged, displayed, exported or retained.
+
+Audit records must preserve trusted identity and correlation context where relevant, but must not embed secrets or unrestricted request/response bodies.
+
+---
+
+## 13. Repository structure and artefact expectations
+
+The intended structure may evolve as actual files are reviewed. Do not assume a file exists because it appears in a proposed tree.
+
+Suggested organisation:
+
+- `enums/`: canonical cross-component enumerations.
+- `schemas/`: JSON Schemas or other declared canonical payload schemas.
+- `events/`: approved command/task/event envelopes and payload definitions.
+- `interfaces/`: stable cross-repository language-neutral or language-specific boundary interfaces.
+- `python/`: generated Python package and package metadata.
+- `typescript/`: generated TypeScript package and package metadata.
+- `scripts/`: deterministic generation and validation tooling.
+- `tests/`: shared schema and compatibility tests.
+- `CHANGELOG.md`: contract release history.
+
+Keep the README concise and navigational. This PRD defines requirements; the README explains repository usage and links to the canonical artefacts. Individual schemas define exact payloads.
+
+---
+
+## 14. Design and approval workflow
+
+For each contract family:
+
+1. Identify the requirement and authoritative source.
+2. Confirm producer, consumer, ownership and first-release status.
+3. Review existing artefacts and identify conflicts or gaps.
+4. Propose the canonical structure and semantics.
+5. Review examples and edge cases with the owner.
+6. Define versioning and compatibility impact.
+7. Add validation and consumer tests.
+8. Update the README, changelog and traceability references.
+9. Only then mark the contract approved/stable.
+
+Do not create large speculative catalogues in one step. Work incrementally, review one contract family at a time and keep unresolved details visible.
+
+---
+
+## 15. Initial work sequence
+
+The recommended order is:
+
+1. Reconcile actual repository contents against this PRD and README.
+2. Establish core identifiers and enums: exchange, instrument, timeframe, operation/task states, data quality and pattern maturity.
+3. Define candle, raw-data-reference and provider-operation contracts.
+4. Define scan-definition and pattern-detection contracts.
+5. Define common error and correlation metadata.
+6. Define API–Jobs command/task/event envelopes and the approved event catalogue.
+7. Define API-facing response DTOs required by the Frontend.
+8. Add generated Python/TypeScript types, validation tooling and cross-repository tests.
+9. Establish release/version pinning and changelog workflow.
+
+This sequence is a plan, not approval of any existing proposed field names or event names.
+
+---
+
+## 16. Open items and dependencies
+
+The following must be resolved in the relevant PRDs or contract design before the affected artefact is marked stable:
+
+- O-08: exact public API routes, request/response schemas, pagination, HTTP status mapping, idempotency-key behaviour, OpenAPI publication, public/internal error taxonomy and correlation metadata.
+- O-09: canonical market-data correction/version semantics and lineage.
+- O-23: migration governance and operational implementation details, including the table/role ownership matrix.
+- Provider-operation and raw-data handoff: exact lifecycle states, batch boundaries, raw reference metadata and failure taxonomy.
+- Pattern capability registry: exact representation of implemented, enabled, reserved, deferred and retired patterns.
+- Timeframe semantics: provider-supported versus internally aggregated intervals and candle boundary/session rules.
+- Task/event catalogue: naming, direction, producer/consumer, envelope, idempotency, retry, replay and compatibility.
+- Contract package distribution and version-pinning strategy across the three repositories.
+- Exact first-release public DTO inventory and data minimisation requirements.
+
+An open item must not be silently decided by an individual schema.
+
+---
+
+## 17. Acceptance criteria
+
+The Shared Contracts workstream is ready for implementation use when:
+
+- Every first-release cross-repository exchange has an identified canonical contract.
+- Contract ownership and producer/consumer direction are explicit.
+- Reserved/deferred capabilities cannot be mistaken for implemented first-release features.
+- API provider connectivity and raw-data ownership boundaries are preserved.
+- API workflow control and Jobs execution ownership are preserved.
+- Task/event semantics and reliable-delivery requirements are documented.
+- Data provenance, quality and correction lineage are represented where required.
+- Versioning and consumer compatibility are explicit.
+- Python and TypeScript types are generated or otherwise kept in deterministic conformance with the canonical source.
+- Automated validation and consumer contract tests pass.
+- Relevant unresolved items are either closed or explicitly marked as non-blocking for the contracts being approved.
+
+---
+
+## 18. Related documents
+
+- `../API/PRD/API-PRD.md` — API responsibilities, first-release scope, provider operations, database ownership and API–Jobs boundaries.
+- `../API/PRD/API-Decision-Traceability.md` — confirmed API decisions and their traceability.
+- `../API/PRD/API-Open-Items.md` — unresolved API design and implementation dependencies.
+- `README.md` — Shared Contracts repository guide and current proposed structure.
+- Parent AMI platform PRD — platform-wide product intent, subject to later confirmed decisions.
+
+**Change control:** Any change to this PRD must be reviewed against the API PRD, Jobs PRD, parent platform PRD and confirmed owner decisions. The Shared Contracts PRD must not silently redefine service ownership or product scope.
