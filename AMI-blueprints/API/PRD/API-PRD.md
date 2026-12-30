@@ -317,6 +317,10 @@ Traditional structured-filter requests follow the same validation and execution 
 
 The LLM must not generate arbitrary SQL or access database credentials.
 
+- Migration history is immutable through normal application and administrative interfaces: no user, including a super-admin, may edit or delete historical migration-attempt records.
+- Corrections or supplemental context must be appended as new audit entries linked to the original record; the original record and its recorded outcome remain preserved.
+- Retention and archival must follow an explicitly defined policy. Any exceptional infrastructure-level retention or archival operation must itself be controlled and auditable, and must not permit silent alteration of historical records.
+
 ### 8.1 Other AI capabilities and ownership
 
 - API owns AI orchestration across AMI: configured LLM integration, prompt and tool-call coordination, response validation, authorization and user-facing AI workflow contracts.
