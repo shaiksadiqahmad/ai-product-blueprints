@@ -605,3 +605,12 @@ The API architecture/PRD is ready for implementation planning when:
 - Separate Jobs PRD: to be inspected and aligned before implementation sign-off.
 
 This PRD is a consolidation draft. Any uncertainty is explicitly tracked in `API-Open-Items.md`; it must not be silently converted into a requirement.
+
+
+#### Grouping related migration notifications
+
+- Group related migration notifications under a common incident or migration-problem reference so operators can understand the broader issue and its recurrence history.
+- Preserve every notification occurrence as a separate record with its own identity, severity, status, acknowledgement, reminder/escalation lifecycle, resolution and immutable audit history.
+- Show an aggregate group status derived from its member notifications, while retaining each notification's individual status and history.
+- Resolving or closing one notification must not automatically acknowledge, resolve, close or otherwise change any other notification in the group.
+- Define grouping keys, group lifecycle/status calculation, membership changes and group-level UI/API representation under O-23.
