@@ -127,3 +127,14 @@ These are already decided:
 - Ensure cancellation preserves completed committed work, records partial outcomes and does not bypass task ownership, leases/fencing, idempotency or workflow authorization.
 - Define behavior when cancellation races with task completion, worker reassignment, API/DB/broker outages, or a retry/recovery action.
 
+
+
+### O-33 — User task pause and resume contract
+
+- Define which task types support pause/resume and the safe checkpoint boundaries for each; tasks that cannot safely pause must return a clear unsupported/not-safe outcome.
+- Define authorization for users pausing/resuming their own tasks and any separately controlled administrator intervention.
+- Specify durable lifecycle states and transitions for pause requested, pausing, paused, resume requested, queued/rescheduling, running, and terminal outcomes.
+- Define behavior when pause/resume races with completion, cancellation, retry, worker reassignment, lease expiry or another control request.
+- Specify how verified checkpoints, committed work, progress, attempt history and idempotency are preserved; ensure a resumed task processes only eligible unfinished work.
+- Define scheduler admission behavior on resume, including priority/fairness, quotas, concurrency and resource capacity; do not promise immediate resumption.
+- Define behavior during API, database or Redis/Celery outages and the audit fields for requests, decisions, actors and outcomes.
