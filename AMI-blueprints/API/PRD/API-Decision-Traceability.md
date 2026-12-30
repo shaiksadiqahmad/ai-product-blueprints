@@ -85,3 +85,4 @@ This matrix maps confirmed decisions to the canonical API PRD. It is a concise i
 | Difference 11 — Alerts | B — Include user-managed alert definitions: create, list/view, edit and delete. Automatic evaluation and notification delivery are deferred; definitions are configuration only and are not automatically active. | 2, 8.4, 13 |
 
 | Difference 12 — Backtesting | B — Include historical pattern analysis plus hypothetical entry/exit testing. Users can define entry, stop-loss and target conditions and inspect historical outcomes. No real trade execution; full portfolio simulation and detailed execution-cost modelling are deferred. | 2, 8.5, 13 |
+| Difference 13 — Backtesting stock selection | Both — Support direct selection of any stock or selected group, and backtesting all or selected stocks from AMI pattern-scan results. A prior scan is not required. | 8.5, 13 |
