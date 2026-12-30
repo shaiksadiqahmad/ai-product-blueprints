@@ -18,7 +18,7 @@ Splitting the platform into three separate repos creates a cross-cutting concern
 | `pattern_type` enum (42 patterns) | Jobs (detector), API (scanner), Frontend (filter UI) | Silent string mismatches across repos |
 | `pattern_state` enum | Jobs (state machine), API (scanner filter), Frontend (status badges) | States rendered with wrong semantics |
 | `scan_definition` JSON schema | API (validates LLM output), Frontend (filter UI) | LLM output validated against one shape, UI submits another |
-| `MarketDataProvider` interface | Jobs (implements), future adapters | Contract drift when adding a provider |
+| Provider-operation and raw-data-reference contracts | API (provider operations and raw-data persistence), Jobs (bounded raw-data reads) | Jobs/API disagreement about durable provider work and data handoff |
 | `PatternDetector` interface | Jobs (implements), future patterns | Contract drift when adding a pattern |
 | Redis event names + payloads | API (publishes/consumes), Jobs (consumes/publishes) | Jobs silently never fires |
 | DB migration ownership | API authors, Jobs applies | Schema mismatch on deploy |
@@ -43,6 +43,8 @@ market-intel-contracts/
 │   └── event_type.json                    ← 22 news event categories
 ├── schemas/
 │   ├── candle.schema.json
+│   ├── provider_operation.schema.json       ← API-owned provider operation contract
+│   ├── raw_data_ref.schema.json              ← stable reference to API-persisted raw payload
 │   ├── scan_definition.schema.json
 │   ├── pattern_detection.schema.json
 │   ├── news_article.schema.json
@@ -52,7 +54,6 @@ market-intel-contracts/
 ├── events/
 │   └── redis_events.json                  ← event names + payload schemas
 ├── interfaces/
-│   ├── market_data_provider.py            ← Protocol definition
 │   └── pattern_detector.py                ← Protocol definition
 ├── python/
 │   ├── pyproject.toml
@@ -128,7 +129,7 @@ ATR_EXPANSION
 SUPERTREND_CHANGE
 ```
 
-**v1 implements the first 12** (master PRD §3.2). The rest are declared here so API + Frontend can build filters/alerts for them now, and Jobs lights them up as detectors land.
+**v1 implements the first 12** (master PRD §3.2). Other identifiers may be reserved for future compatibility, but their declaration does not make them available in the first release. API, Jobs and Frontend must consult the capability registry and release/maturity state before exposing a pattern as selectable, executable or supported. Do not build active filters or alerts around a detector that is not enabled and implemented.
 
 ### 3.2 `pattern_state.json`
 
@@ -210,53 +211,38 @@ SUPPLY_CHAIN_DISRUPTION
 
 ---
 
-## 4. Canonical Redis events
+## 4. Canonical task and event contracts
 
-`events/redis_events.json` is the single source for event names and payload shapes. Producer and consumer must agree on the exact string.
+`events/redis_events.json` is the intended single source for approved task/event names, envelopes and payload schemas once each contract is reconciled and accepted. **The event names previously listed in this README are historical examples, not approved contracts.** The API PRD requires the complete API–Jobs task/event naming scheme to be redesigned during contract consolidation.
 
-| Event name | Producer | Consumer | Payload schema |
-|---|---|---|---|
-| `broker.backfill.requested` | API | Jobs | `{ broker_connection_id: str, provider: "zerodha" \| "upstox", instrument_ids?: string[] }` |
-| `backtest.requested` | API | Jobs | `{ backtest_run_id: int }` |
-| `live.tick.<instrument_id>` | Jobs | API (WebSocket relay) | `{ instrument_id: str, timeframe: str, candle: Candle }` |
-| `alert.triggered` | Jobs | API (WebSocket relay) | `{ alert_id: int, user_id: int, event: AlertEvent }` |
-| `analyst.rating_changed` | Jobs | Jobs (alert evaluator) | `{ instrument_id: str, analyst_research_id: int }` |
+The contract design must preserve the confirmed boundaries:
+- API owns workflow control, authorization, durable operation/workflow identity and user-facing lifecycle state.
+- Jobs owns execution orchestration, stage progression, checkpoints and compute-heavy processing.
+- A command/task requests work; an event records a fact that has occurred. Do not conflate them.
+- PostgreSQL-backed workflow/task records are authoritative. Redis/Celery is transport, with at-least-once delivery, idempotent consumers, reliable publication, deduplication and controlled replay.
+- Provider fetch commands and provider credentials remain API-owned. Jobs must not receive provider credentials or connect directly to providers.
+- Live-tick distribution, automatic alert evaluation and news/analyst workflows are deferred from the first release; do not publish these as active first-release events.
 
-**Naming rules:**
-- Dotted lowercase names: `<domain>.<action>.<qualifier>`.
-- Channel names with dynamic segments use `<variable>` in the schema, `actual_value` at runtime (`live.tick.RELIANCE`).
-- Never rename an event without a major version bump.
+**Naming rules (to be finalized with the event catalogue):**
+- Use a consistent, documented naming convention and versioned payload schemas.
+- Every command/event must identify its owner, producer, consumer, delivery/retry semantics and durable correlation/operation references.
+- Breaking changes require a coordinated contract-version change and consumer upgrade.
 
 ---
 
 ## 5. Interfaces
 
-### 5.1 `interfaces/market_data_provider.py`
+### 5.1 Provider-operation and raw-data handoff contracts
 
-```python
-from typing import Protocol
-from datetime import datetime
+Provider-specific adapters and provider connectivity are **API-owned**. The API alone authenticates to Upstox or any future market-data provider, enforces provider limits, fetches data and persists each original, unmodified provider response before exposing it downstream. Jobs does not implement a provider adapter, include provider SDKs, receive provider credentials or connect directly to a provider.
 
-class MarketDataProvider(Protocol):
-    """Common interface all broker/data adapters must implement.
-    Master PRD §5.4. Jobs implements; core pattern engine depends only on this."""
+Shared Contracts defines the provider-neutral boundary between API and Jobs, including:
+- Durable provider-operation identifiers and the provider-neutral operation lifecycle/request/result DTOs.
+- Stable raw-data references (including raw data ID, parent operation/batch identity and non-secret provenance metadata).
+- The metadata Jobs needs to retrieve API-persisted raw payloads from the shared database in bounded reads through its dedicated read-only role.
+- Correlation, idempotency and error/status semantics needed for the API–Jobs handoff.
 
-    def authenticate(self) -> None: ...
-    def get_instruments(self) -> list["Instrument"]: ...
-    def get_historical_candles(
-        self,
-        instrument_id: str,
-        timeframe: str,
-        start: datetime,
-        end: datetime,
-    ) -> list["Candle"]: ...
-    def subscribe_live(self, instrument_ids: list[str]) -> None: ...
-    def unsubscribe_live(self, instrument_ids: list[str]) -> None: ...
-    def get_connection_status(self) -> "ConnectionStatus": ...
-    def get_provider_limits(self) -> "ProviderLimits": ...
-```
-
-New provider = new adapter class implementing this Protocol. No changes to the pattern engine or scanner.
+The exact schemas and event/task payloads must be specified against API-PRD §§3–5 and the relevant open items. This is a data/operation contract, not a provider adapter interface.
 
 ### 5.2 `interfaces/pattern_detector.py`
 
@@ -287,7 +273,7 @@ Each JSON Schema is the source of truth for a payload shape. Python (Pydantic) a
 
 Required fields: `instrument_id`, `exchange`, `trading_symbol`, `timeframe`, `open_timestamp`, `open`, `high`, `low`, `close`, `volume`, `provider`, `ingestion_timestamp`, `quality_status`.
 Optional: `open_interest`.
-Timestamps are UTC ISO-8601; display conversion to Asia/Kolkata is a Frontend concern.
+Timestamps are UTC ISO-8601; display conversion to Asia/Kolkata is a Frontend concern. Preserve source lineage and data-version references where applicable. The schema must distinguish original provider observations from normalized/canonical or derived candle data; it must not imply that Jobs can write or overwrite raw provider records. Exact correction/version semantics remain governed by the API PRD and O-09 until finalized.
 
 ### 6.2 `scan_definition.schema.json` (master PRD §3.3)
 
@@ -448,12 +434,13 @@ Any consumer repo's CI should also import this test suite, so a contract change 
 
 ## 11. What is NOT in this repo
 
-- No database access.
+- No database access or migrations. API owns schema/migration authority; migrations run through a dedicated deployment step. Jobs never applies migrations.
 - No HTTP endpoints.
-- No broker adapters (Jobs owns those; only the Protocol lives here).
-- No pattern implementations (Jobs owns those; only the Protocol and enum live here).
+- No provider credentials, provider SDKs or broker/provider adapters. API owns provider connectivity; this repository defines only provider-neutral cross-service data/operation contracts.
+- No pattern implementations (Jobs owns those; only the shared detector contract and identifiers live here).
 - No business logic.
 - No user-facing code.
+- No implication that deferred capabilities (live ticks, automatic alert evaluation, news, analyst research or global-event intelligence) are active in the first release merely because future schemas/enums are present.
 
 If a change doesn't affect more than one repo, it doesn't belong here.
 
@@ -470,7 +457,7 @@ If a change doesn't affect more than one repo, it doesn't belong here.
 7. `schemas/news_article.schema.json`, `analyst_research.schema.json`, `event_impact.schema.json`.
 8. `schemas/ai_source_ref.schema.json` (the source-grounding contract from master PRD §8.3).
 9. `events/redis_events.json` + payload schemas + cross-check test.
-10. `interfaces/market_data_provider.py`, `interfaces/pattern_detector.py`.
+10. Provider-operation/raw-data-reference schemas and `interfaces/pattern_detector.py`; do not define a Jobs-owned provider adapter Protocol.
 11. `scripts/generate_python.py`, `scripts/generate_typescript.py`, `scripts/validate.py`.
 12. `tests/test_contracts.py` + wire into CI.
 13. Versioning + CHANGELOG + tag `v1.0.0`.
@@ -487,7 +474,7 @@ If a change doesn't affect more than one repo, it doesn't belong here.
 | `scan_definition` schema | ✓ validates LLM output | — | ✓ filter UI builds |
 | `candle` schema | ✓ candle endpoint | ✓ ingestion output | ✓ chart data |
 | `pattern_detection` schema | ✓ detection endpoint | ✓ detector output | ✓ chart annotations |
-| `MarketDataProvider` Protocol | — | ✓ implements per adapter | — |
+| Provider-operation and raw-data-reference contracts | ✓ owns provider operations and raw persistence | ✓ consumes references and reads raw payloads with restricted read-only access | — |
 | `PatternDetector` Protocol | — | ✓ implements per pattern | — |
 | Redis event names | ✓ publishes/consumes | ✓ consumes/publishes | — (WS only) |
 | `ai_source_ref` schema | ✓ AI responses | — | ✓ renders labeled sources |
