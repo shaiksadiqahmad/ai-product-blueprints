@@ -310,6 +310,13 @@ Run history:
 
 Checkpoint and retry expectations:
 - Checkpoints identify stage + instrument + date/time range.
+- A worker crash must not require restarting an entire multi-instrument task when completed units can be independently verified. Recovery must inspect the durable commit/result state for each instrument and date/time-range unit covered by the task.
+- Resume from the last verified checkpoint and retry only units that are unfinished or whose required outputs were not durably committed. A checkpoint alone must not be assumed to prove every unit in a partially completed batch succeeded.
+- Each independently committed unit must have a stable identity and idempotent write/retry behavior so uncertain or repeated execution cannot create duplicate or conflicting outputs.
+- Use worker ownership leases/heartbeats and fencing or an equivalent mechanism so a recovered/reassigned task cannot be written to by a stale worker.
+- Preserve successful committed units, record interrupted/failed units and their recovery attempts, and expose the resulting partial/recovery state in run history.
+- Exact unit granularity, commit verification queries, lease/fencing semantics, partial-batch status model and recovery summary contract remain open under O-28.
+
 - Preserve successful committed work and checkpoints.
 - Retries are idempotent and dependency-aware.
 - Users can inspect failed work and retry eligible subsets (e.g. failed stage, instrument or range), with dependency expansion semantics made explicit in the contract.
