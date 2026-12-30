@@ -283,6 +283,7 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Show an aggregate group status derived from its member notifications, while retaining each notification's individual status and history.
 - Resolving or closing one notification must not automatically acknowledge, resolve, close or otherwise change any other notification in the group.
 - Define grouping keys, group lifecycle/status calculation, membership changes and group-level UI/API representation under O-23.
+- Group-level actions are not supported: acknowledgement, resolution and closure must be performed on each notification independently. The group is for visibility and organization only; no action on one member may change another member's state.
 
 ## 6. Processing control and run lifecycle
 
