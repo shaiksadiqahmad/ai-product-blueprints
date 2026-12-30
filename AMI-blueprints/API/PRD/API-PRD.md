@@ -282,6 +282,8 @@ The first release includes historical pattern analysis and basic hypothetical ba
 - Users can also start a backtest from AMI pattern-scan results, selecting all or a subset of the returned stocks.
 - When launched from scan results, the backtest is prepopulated with relevant scan settings, including the pattern definition and timeframe.
 - Users can review and change inherited settings before starting the backtest; scan settings are not locked.
+- If the user changes inherited criteria such as pattern or timeframe, AMI retains the original selected stock list and does not automatically rerun the scan or replace that list.
+- The user may explicitly request a fresh scan using the changed criteria. Only that explicit action may refresh the stock selection from the new scan results.
 - The backtesting workflow must therefore support both direct stock selection and scan-result handoff; it must not be architecturally dependent on the scanner.
 - The system evaluates the selected stocks and conditions against historical market data and reports the resulting historical outcomes.
 - Backtesting is analytical/simulated only; it must not place, route or execute real trades.
