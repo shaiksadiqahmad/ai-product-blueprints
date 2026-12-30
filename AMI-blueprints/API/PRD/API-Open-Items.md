@@ -52,6 +52,10 @@
 
 | O-28 | Granular Jobs task crash recovery | Define independently recoverable work-unit granularity (e.g. instrument and date/time range); durable per-unit completion/commit verification; checkpoint-to-unit mapping; retry/recompute eligibility for uncertain or uncommitted units; stable unit identities and idempotent writes; worker lease/heartbeat and fencing semantics; partial-batch/run status and recovery summary contract | Avoids restarting completed work while preventing duplicate writes and stale-worker corruption after a worker crash |
 
+
+| O-29 | Exclusive Jobs task ownership, leases and fencing | Define task/work-unit ownership identity; lease duration and renewal/heartbeat policy; expiry and takeover rules; fencing-token generation, propagation and enforcement at every write boundary; behavior for paused/network-partitioned workers; coordination with retries, checkpoints and idempotency; contention handling, observability and operator recovery | Prevents duplicate concurrent execution and stale workers from corrupting results after redelivery, timeout or takeover |
+
+
 ## 3. Explicitly deferred / backlog
 
 | Item | Status | Notes |
