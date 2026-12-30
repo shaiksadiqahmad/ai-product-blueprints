@@ -349,6 +349,14 @@ Keep these concepts distinct:
 
 Redis Pub/Sub alone must not be described as durable task delivery.
 
+If Redis/Celery is unavailable, durable database-backed task and workflow records remain the recovery authority. Redis is a transport mechanism, not the authoritative task ledger.
+
+- Do not treat a task as safely completed merely because it was published to Redis or acknowledged by a worker. Durable execution outcomes and checkpoints must be committed to the database.
+- After broker recovery, reconcile pending, published, delivered, acknowledged and unfinished task states against durable database records. Republish eligible work where necessary using stable task identities and deduplication/idempotency safeguards.
+- Assume tasks may be delivered more than once, delivered late or redelivered after worker/broker failure. Consumers must prevent duplicate side effects and stale workers must not overwrite newer ownership or results.
+- If broker state and durable workflow records disagree, database-backed workflow/task state governs recovery. Ambiguous work must be reconciled or paused safely, not blindly marked complete.
+- Exact broker health detection, delivery/acknowledgement semantics, republish eligibility, reconciliation algorithm, task expiry and operational recovery controls remain open under O-27.
+
 The complete task/event naming scheme is to be redesigned as part of API–Jobs contract consolidation. Existing names are historical references only and are not approved contracts; each must be retained, replaced or deferred against the agreed first-release workflows. The task/event distinction and ownership model are confirmed, while individual names, envelopes and payload schemas remain open.
 
 The original PRD's event names are not approved contracts. The user confirmed that the complete task/event naming scheme must be reviewed and redesigned as part of API–Jobs contract consolidation. Preserve original names as historical reference only; retain, replace or defer each name after reviewing first-release workflows and deferred capabilities.
