@@ -216,6 +216,10 @@ These are already decided:
 - Prevent search interfaces from modifying/deleting records or enabling uncontrolled bulk extraction; define export thresholds, approvals and alerting for unusual or high-volume access.
 
 
+- Define an attribution model for human/system initiators and executing services, including explicit on-behalf-of/delegation relationships, actor types, and the distinction between requester and executor.
+- Specify the minimum authorization/delegation evidence to record (for example, applicable permission or policy reference, granted scope and decision context) without copying sensitive policy contents or recording credentials/secrets.
+- Define how attribution is propagated and preserved across API-to-Jobs hand-offs, asynchronous events, retries, worker reassignment and multi-service workflows; retain correlation/trace linkage and avoid losing or falsely changing the original initiator.
+- Add tests for direct user actions, system-initiated actions, delegated service execution, denied delegation, retries and asynchronous processing to verify complete, unambiguous attribution without secret leakage.
 - Define the audit-event fields and provenance rules for responsible service identity, exact software/build or artifact version, and materially relevant configuration/authorization-policy version identifiers. Specify stable immutable identifiers and, where useful, cryptographic hashes/references; do not copy full configuration or policy contents into audit records.
 - Define how build/artifact and policy/configuration versions are sourced and correlated to the deployed/effective versions at event time, including rolling deployments, mixed-version services, policy propagation delays and missing/unknown identifiers.
 - Ensure provenance metadata cannot contain secrets or confidential configuration values; add schema validation and automated leakage tests for event creation, search, export, archive and diagnostics.
