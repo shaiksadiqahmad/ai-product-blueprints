@@ -185,6 +185,8 @@ Do not use ambiguous fields such as generic `status`, `timestamp`, `value` or `t
 
 Candle contracts must distinguish original provider observations from normalized/canonical candles and derived/aggregated candles.
 
+**Confirmed timestamp-normalization policy:** Preserve the original provider response unchanged in raw storage. Parse each provider candle timestamp as an offset-aware timestamp; never infer or guess a timezone for an offset-less or otherwise ambiguous value. Store the canonical AMI candle timestamp in UTC. Retain the original timestamp representation and supplied offset as provenance where needed to support auditability and provider reconciliation. If a timestamp is missing, malformed or cannot be parsed unambiguously with its offset, reject or quarantine that candle and record a data-quality diagnostic; do not silently coerce it or substitute a timezone. This policy applies to provider ingestion and canonical candle mapping.
+
 They must support the required instrument, exchange, timeframe, OHLCV, timestamp, source/provenance and quality information. Open interest is optional where available and applicable.
 
 Data contracts must preserve lineage/version references so derived or corrected data can be traced to source observations and processing versions. They must not imply that Jobs can update or overwrite API-owned raw provider records.
