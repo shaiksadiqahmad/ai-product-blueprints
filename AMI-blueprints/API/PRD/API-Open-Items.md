@@ -24,6 +24,7 @@
 | O-14 | Workflow control/execution contract | Define API-owned workflow control-plane fields and Jobs-owned stage orchestration fields, transitions, checkpoints and reporting contract | Hybrid ownership is confirmed; detailed state and message contracts remain to be specified |
 | O-15 | Scanner execution contract | Define validated scan-definition payload, Jobs execution request/result contract, run status/progress and bounded API read behavior | Jobs computational execution and API control/interpretation boundary are confirmed; payload details remain open |
 | O-16 | LLM interpretation contract | Define API LLM adapter/configuration, structured scan schema, validation failures and model/provider observability | API ownership of interpretation is confirmed; implementation and schema details remain open |
+| O-17 | AI capability contracts and release boundaries | Define the pattern-explanation input/evidence contract, output provenance labels, safety/validation rules and LLM observability; separately scope deferred research-report and screenshot-analysis workflows before activation | API AI orchestration ownership is confirmed; pattern explanations are eligible for first release while research reports and screenshot analysis are deferred |
 
 ## 2. Other details to settle during design
 
