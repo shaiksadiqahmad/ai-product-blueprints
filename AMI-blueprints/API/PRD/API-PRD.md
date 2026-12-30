@@ -92,6 +92,15 @@ Provider-specific adapter implementation is internal to API. Jobs consumes an AP
 - API alone authenticates to and communicates with providers.
 - The design must be provider-neutral at the API-to-Jobs boundary.
 - Future providers may be added behind API-owned adapters.
+
+### 4.1.1 API technology and Upstox SDK
+
+- **Confirmed technology choice:** the AMI API will be implemented in .NET.
+- The API will use the official Upstox .NET SDK directly for supported Upstox operations, rather than introducing a separate .NET adapter service alongside a different main API technology.
+- SDK/provider-specific models, authentication details, exceptions and transport concerns remain internal to the API provider-integration boundary. They must not leak into Shared Contracts, Jobs or Frontend.
+- The API maps provider/SDK models to and from AMI-owned, provider-neutral contracts at the service boundary. The SDK does not replace AMI's shared contracts.
+- Confirm the exact SDK package version and supported operations against the official package/release and API documentation when establishing the implementation baseline; do not pin a version solely from an older integration guide.
+- Initial Upstox use is for the owner's personal AMI deployment. Commercial or multi-user redistribution/licensing requirements are not first-release blockers. Before any commercialisation or external multi-user distribution, review the then-current Upstox API usage policy, data licensing and redistribution permissions and update the architecture/product scope as needed.
 - Advanced source-priority and automatic failover policy remains later-phase/open.
 
 ### 4.2 Durable asynchronous operation model
