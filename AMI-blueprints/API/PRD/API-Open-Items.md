@@ -190,6 +190,12 @@ These are already decided:
 - Define behavior during audit-storage/network outages, including bounded local buffering or durable staging, capacity limits, alerting, recovery/replay and fail-safe handling for security-critical operations when audit evidence cannot be durably recorded.
 - Define independent backup, disaster recovery, restore testing and verification for the audit destination and integrity evidence.
 - Test that ordinary application/service identities and routine administrators cannot silently alter or erase audit history.
+- Define the authorized audit-search interface and role matrix; specify filters for actor/service identity, action/event type, target/resource, outcome, severity, time range and correlation ID.
+- Define pagination, maximum time ranges, query rate/resource limits, indexing and behavior when requested records have moved to archival storage.
+- Define field-level masking/redaction for sensitive values, role-based visibility and separation of audit-search permissions from audit administration or disposition permissions.
+- Record searches, individual record reads and exports as audit events, including actor/service identity, query scope/filters, time, result volume and outcome; protect these meta-audit events to the same integrity standard.
+- Prevent search interfaces from modifying/deleting records or enabling uncontrolled bulk extraction; define export thresholds, approvals and alerting for unusual or high-volume access.
+
 
 ### O-33 — User task pause and resume contract
 
