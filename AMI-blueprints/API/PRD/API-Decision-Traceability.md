@@ -66,3 +66,13 @@ This matrix maps confirmed decisions to the canonical API PRD. It is a concise i
 | Difference review | User decision | Treatment |
 |---|---|---|
 | Original event names and task/event naming scheme | C — Revisit and redesign the complete naming scheme as part of API–Jobs contract consolidation | Confirmed direction; individual names and payload contracts remain open. Preserve legacy names as reference only, not approved contracts. |
+
+
+## Reconciliation decisions confirmed after Q105
+
+| Difference review | User decision | Treatment |
+|---|---|---|
+| Difference 4 — Queue/event naming and architecture | C — Redesign the complete task/event naming scheme as part of API–Jobs contract consolidation | Confirmed direction; Redis + Celery transports tasks, DB is authoritative, and commands, events and workflow orchestration remain distinct. Individual names and payload contracts remain open. |
+| Difference 5 — Workflow orchestration | C — Hybrid ownership | API owns workflow control plane, authorization, lifecycle/status and permitted cancellation/recovery controls. Jobs owns stage dependency progression, scheduling and execution orchestration within API-authorized policy. |
+| Difference 6 — Scanner execution | C — Hybrid | API validates/authorizes scan requests and manages scan-run requests/status/results. Jobs performs computational scanning, indicator evaluation and pattern detection. |
+| Difference 7 — Natural-language interpretation | A — API owns interpretation | API invokes the configured LLM, converts natural language into a structured scan definition and validates it. Jobs receives the validated definition and executes the scan. |
