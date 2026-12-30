@@ -157,6 +157,18 @@ The exact migration framework/tooling, deployment orchestration, compatibility m
 
 The precise compatibility matrix, deployment order, data-migration strategy and rollback/forward-fix procedure remain part of O-23.
 
+### 5.3 Migration failure detection and recovery
+
+- A failed migration blocks promotion/startup of application versions that require its incomplete schema changes.
+- Maintain a durable migration execution record with migration ID/version, checksum, start/end timestamps, current status, last completed step/checkpoint, and failure diagnostics. Distinguish pending, running, succeeded and failed/needs-recovery states; do not mark a migration applied until its required work and validation have completed.
+- Where a migration contains multiple operations, record progress at safe, explicitly defined checkpoints so recovery can determine what completed and what remains. Resume from a checkpoint only when the migration was deliberately designed for safe resumability and the recorded state is verified against the actual database schema/data. Otherwise stop for an approved corrective or forward-fix procedure.
+- Design migration steps to be idempotent where practical, with preconditions and postconditions. Before retrying a failed step, inspect actual database state; do not assume that a failed migration made no changes.
+- Prefer transactional migrations where the database supports the required operations. For operations that cannot be rolled back transactionally (for example, some index-building or large data changes), use explicit checkpoints, bounded batches, validation and documented recovery steps.
+- Preserve logs and diagnostics, including the failed operation and database error. Keep the migration lock until the execution has safely stopped or been reconciled, preventing another deployment from racing with recovery.
+- Never automatically reverse partially applied changes unless rollback is proven safe. Prefer a tested corrective/forward-fix when reversal could cause data loss or inconsistency.
+- After recovery, verify schema state and application compatibility before allowing deployment to proceed.
+
+
 
 
 ## 6. Processing control and run lifecycle
