@@ -131,6 +131,11 @@ These are already decided:
 
 ### O-34 — Jobs-to-API service authentication
 
+- Enforce mutual TLS (mTLS) for all API–Jobs service traffic, including internal Docker-network communication; both peers must validate certificate identity and encrypt traffic.
+- Define certificate authority/trust distribution, service identity naming and validation, issuance/bootstrap, expiry, automated rotation, revocation and emergency compromise handling.
+- Ensure local Windows/Docker development can bootstrap and trust development certificates safely while production uses managed, securely provisioned identities/certificates.
+- Define certificate failure behavior (expired, unknown, revoked or mismatched identity), renewal overlap and safe rollout procedures; fail closed rather than silently falling back to plaintext or unauthenticated transport.
+
 - Define the service credential/token issuance and validation mechanism for Jobs calling API; credentials must be short-lived and cryptographically verifiable.
 - Define least-privilege scopes/permissions for each Jobs-to-API operation; reject unauthorized or out-of-scope calls.
 - Specify automated credential rotation, expiry, revocation and emergency compromise response without embedding long-lived secrets in images or source control.
