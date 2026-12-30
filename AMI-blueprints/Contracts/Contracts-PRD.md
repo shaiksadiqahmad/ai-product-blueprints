@@ -189,6 +189,8 @@ Candle contracts must distinguish original provider observations from normalized
 
 They must support the required instrument, exchange, timeframe, OHLCV, timestamp, source/provenance and quality information. Open interest is optional where available and applicable.
 
+**Canonical numeric representation (owner-approved 2026-12-30):** Canonical OHLC price fields (`open`, `high`, `low`, `close`) use decimal numeric types, not binary floating-point types such as `float` or `double`. This avoids binary floating-point representation artefacts in exact price values and comparisons. Canonical volume uses an integer type. Preserve the original provider response unchanged in raw storage. The exact decimal precision/scale, supported price range and volume integer width remain to be specified as part of the detailed schema; ingestion must not silently round or truncate values to fit the canonical representation.
+
 Data contracts must preserve lineage/version references so derived or corrected data can be traced to source observations and processing versions. They must not imply that Jobs can update or overwrite API-owned raw provider records.
 
 Missing, invalid, incomplete and quality-rejected data must be represented explicitly. Consumers must not fabricate candles or silently treat a missing interval as a valid candle.
