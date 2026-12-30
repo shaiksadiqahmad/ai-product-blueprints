@@ -266,3 +266,10 @@ These are already decided:
 - Ensure automatic resumption remains subject to authorization, safe-checkpoint validation, scheduler admission, priority/fairness, quotas, concurrency and resource policies; it must not force execution or bypass controls.
 - Define the sensible default expiry and permitted configurable expiry range/time units. Every automatic resume condition must expire; indefinite conditions are prohibited. Specify expiry-time semantics, behavior if a condition is met near/after expiry, disabling the condition on expiry while leaving the task paused (not cancelled/deleted), and user notification/audit history.
 - Define renewal behavior for expired automatic resume conditions, including user authorization, whether the condition may be edited before renewal, how a renewed expiry is calculated, and how each condition/renewal is preserved as a separate auditable record.
+
+### O-36 — Upstox commercialisation and multi-user data rights
+
+- The initial AMI deployment is for the owner's personal use; commercial redistribution and external multi-user distribution are outside the first-release scope and do not block the current personal-use design.
+- Before commercialisation or enabling external multi-user distribution, review the then-current Upstox API usage policy, market-data licensing, storage/retention permissions, display rights and redistribution restrictions.
+- Confirm whether additional provider agreements, licences, subscriptions, user-level authorisations or architectural controls are required. Record the outcome and update the API/Contracts requirements before enabling the affected use case.
+- This item is a future commercialisation gate, not a first-release implementation blocker.
