@@ -118,3 +118,12 @@ These are already decided:
 5. Align shared Contracts README and schemas.
 6. Amend parent AMI PRD scope and architecture references.
 7. Review acceptance criteria and implementation readiness.
+
+### O-32 — User task cancellation contract
+
+- Define the durable lifecycle/status vocabulary for cancellation requested, cancellation in progress, cancelled, and cases where cancellation cannot safely complete.
+- Specify safe cancellation checkpoints/boundaries by task type and how Jobs reports the final outcome to API.
+- Define administrator override roles, permitted actions and audit requirements.
+- Ensure cancellation preserves completed committed work, records partial outcomes and does not bypass task ownership, leases/fencing, idempotency or workflow authorization.
+- Define behavior when cancellation races with task completion, worker reassignment, API/DB/broker outages, or a retry/recovery action.
+
