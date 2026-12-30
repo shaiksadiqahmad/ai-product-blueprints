@@ -599,6 +599,8 @@ If the dedicated audit-storage destination is unavailable, apply risk-based fail
 
 Classify audit events by severity and required delivery guarantee. Critical security events (such as authentication/authorization failures, suspected compromise and high-risk privileged actions) require immediate durable recording and prompt alerting. Important administrative and policy-change events require reliable durable recording. Routine operational events may use asynchronous delivery and buffering where safe. No event category may be silently discarded; severity must not weaken append-only, integrity, access-control, retention or outage safeguards. Define event taxonomy, synchronous-versus-asynchronous acknowledgement, alert thresholds and ordering requirements under O-35.
 
+Provide a controlled audit-search interface for authorized users so investigations do not require broad direct access to the audit-storage system. Support filtering by actor or service identity, action/event type, target/resource, outcome, severity, time range and correlation ID, with appropriate pagination and bounded queries. Enforce role-based access and field-level masking where needed. Searches, record reads and exports must themselves create protected audit events; search capability must not permit alteration or deletion of audit records or uncontrolled bulk extraction. Detailed roles, query limits, indexing and archived-record behavior remain under O-35.
+
 ### API rate limits, quotas and resource protection
 
 - Apply rate limits by API operation/endpoint category and authenticated user or account, with system-wide capacity controls as an additional safeguard.
