@@ -434,6 +434,7 @@ The Shared Contracts workstream is ready for implementation use when:
 - `../API/PRD/API-Decision-Traceability.md` — confirmed API decisions and their traceability.
 - `../API/PRD/API-Open-Items.md` — unresolved API design and implementation dependencies.
 - `README.md` — Shared Contracts repository guide and current proposed structure.
+- `Contract-Decision-Register.md` — ordered owner-question queue and settlement/verification tracker; it tracks open decisions but does not supersede this PRD or canonical contract artefacts.
 - Parent AMI platform PRD — platform-wide product intent, subject to later confirmed decisions.
 
 **Change control:** Any change to this PRD must be reviewed against the API PRD, Jobs PRD, parent platform PRD and confirmed owner decisions. The Shared Contracts PRD must not silently redefine service ownership or product scope.
