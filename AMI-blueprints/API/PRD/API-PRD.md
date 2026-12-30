@@ -223,6 +223,16 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Where a meaningful dry run is not technically possible, report that limitation and require the applicable pre-deployment checks and approvals rather than silently treating the migration as validated.
 - Exact report schema, checks and framework-specific capabilities remain implementation details under O-23.
 
+
+### 5.9 Complete migration history and audit retention
+
+- Maintain a durable, auditable history of every migration attempt, including successful, failed and cancelled attempts. A later successful retry must not erase or overwrite the records of earlier attempts.
+- Record the migration identifier/version and checksum; initiator and any required approver; start/end timestamps and duration; dry-run/preflight result or reference; execution status and outcome; progress/checkpoints; errors and diagnostics; cancellation requests; recovery or forward-fix actions; and final reconciliation/validation outcome.
+- Preserve the relationship between retries and the original migration while retaining a distinct record for each attempt.
+- Migration history must be protected from ordinary application-user modification and remain available for operational investigation and audit.
+- Define retention, access and archival rules for migration history without weakening the requirement to preserve failed and cancelled attempt records.
+- Exact audit schema, retention period and archival mechanism remain implementation details under O-23.
+
 ## 6. Processing control and run lifecycle
 
 The API provides control-plane contracts for:
