@@ -585,7 +585,7 @@ The API is the trust boundary for frontend and provider operations. Requirements
 - Correlation IDs and auditable administrative/recovery actions.
 - Consistent structured errors for validation, authorization, conflicts, provider limits, unavailable dependencies and partial operations.
 
-Exact Jobs service authentication mechanism, token rotation, local network exposure and detailed error taxonomy remain open.
+Jobs-to-API communication must use strong service authentication: short-lived service credentials/tokens, narrowly scoped permissions, automated rotation and revocation, and auditable issuance/use. Do not rely on a permanent shared API key as the production security model. The exact credential-issuance/validation mechanism, local-development bootstrap, rotation/revocation protocol, service-network exposure and detailed error taxonomy remain implementation details under O-34.
 
 ### API rate limits, quotas and resource protection
 
