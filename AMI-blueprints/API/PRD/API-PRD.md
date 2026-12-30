@@ -650,6 +650,7 @@ Exact Jobs service authentication mechanism, token rotation, local network expos
 - Pause and resume are cooperative requests handled by Jobs at task-type-specific safe checkpoints; they are not immediate process termination or forced interruption.
 - A pause must preserve completed, durably committed work and record a verified checkpoint before the task enters a paused state. If a task cannot safely pause, report that outcome clearly rather than claiming it is paused.
 - Resumption is subject to scheduler admission, priority/fairness policy, quotas, concurrency limits and current resource capacity. A resume request is not a guarantee of immediate execution.
+- Expose an informative pause state: the reason, whether the pause was user-requested or system-initiated, who or what initiated it, when it occurred, and the condition or action required before resumption. Distinguish a user-requested pause from capacity-related, safety-related or other system-imposed pauses; do not imply that a task will resume until it is eligible and admitted.
 - Preserve task identity, attempt history, progress and checkpoint state across pause/resume. Resume only unfinished eligible work and retain existing idempotency, lease/fencing and workflow-authorization safeguards.
 - Define permissions, lifecycle transitions, safe checkpoints by task type, races with completion/cancellation/retry, outage behavior and audit fields under O-33.
 
