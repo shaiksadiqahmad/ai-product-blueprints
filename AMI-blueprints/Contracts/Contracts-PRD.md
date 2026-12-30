@@ -245,6 +245,7 @@ Lifecycle invariants:
 - When cancellation is requested, the operation enters `CANCEL_REQUESTED` and no additional provider batches are started.
 - An in-flight provider request is allowed to finish when it cannot be safely interrupted. Any usable data it returns is validated and preserved; cancellation does not roll back valid data already committed.
 - The operation enters `CANCELLED` only after active work has safely stopped.
+- **Cancellation-versus-success race:** If `SUCCESS` has been committed before a cancellation request is accepted, the operation remains `SUCCESS` and the cancellation request is rejected; a completed operation is not reversed. If `CANCEL_REQUESTED` is committed first, cancellation takes precedence and the operation ultimately becomes `CANCELLED`, even if safe in-flight work subsequently results in all required data being retrieved. Valid data already committed is retained. The first successfully committed transition is authoritative, providing deterministic race handling.
 
 - A partial operation that is subsequently recovered may ultimately transition to `SUCCESS`.
 - Individual batch attempts must be traceable. Detailed attempt identity, retry policy, idempotency and exhaustion semantics are specified under C-008 and are not expanded here.
