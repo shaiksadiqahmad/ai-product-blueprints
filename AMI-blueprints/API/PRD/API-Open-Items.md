@@ -224,6 +224,10 @@ These are already decided:
 - Define how build/artifact and policy/configuration versions are sourced and correlated to the deployed/effective versions at event time, including rolling deployments, mixed-version services, policy propagation delays and missing/unknown identifiers.
 - Ensure provenance metadata cannot contain secrets or confidential configuration values; add schema validation and automated leakage tests for event creation, search, export, archive and diagnostics.
 - Test that recorded identifiers resolve to the correct deployed artifacts and effective policy/configuration versions for historical investigations, including deployment and policy-rollout boundaries.
+- Define trusted identity provenance for audit attribution: derive human identity only from authenticated principal/session context and service identity only from validated service credentials; caller-supplied user/actor IDs are never proof of identity.
+- Specify the integrity-protected propagation format and validation rules for identity/delegation context across API-to-Jobs calls, queues, asynchronous events, retries and worker reassignment. Preserve the original initiator separately from each executing service; prevent spoofing, substitution, privilege escalation and confused-deputy behavior.
+- Define fail-closed handling for missing, expired, invalid, mismatched or unverifiable identity context on protected operations, including safe rejection/quarantine, security audit events and operational alerts; do not silently fall back to caller-provided identity.
+- Add negative and integration tests for forged request identity fields, altered propagation metadata, replay, invalid service credentials, delegated actions, asynchronous hand-offs and retries; verify the final audit attribution chain remains correct and contains no credentials/secrets.
 
 
 ### O-33 — User task pause and resume contract
