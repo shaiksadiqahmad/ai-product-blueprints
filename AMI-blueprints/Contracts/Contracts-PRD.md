@@ -242,6 +242,10 @@ Lifecycle invariants:
 - If retries are exhausted but usable data exists while required data remains incomplete, the operation is `PARTIAL_SUCCESS`.
 - If no usable data exists and completion is no longer possible, the operation is `FAILED`.
 - Cancellation preserves data already committed and batches already completed.
+- When cancellation is requested, the operation enters `CANCEL_REQUESTED` and no additional provider batches are started.
+- An in-flight provider request is allowed to finish when it cannot be safely interrupted. Any usable data it returns is validated and preserved; cancellation does not roll back valid data already committed.
+- The operation enters `CANCELLED` only after active work has safely stopped.
+
 - A partial operation that is subsequently recovered may ultimately transition to `SUCCESS`.
 - Individual batch attempts must be traceable. Detailed attempt identity, retry policy, idempotency and exhaustion semantics are specified under C-008 and are not expanded here.
 
