@@ -293,6 +293,20 @@ The first release includes historical pattern analysis and basic hypothetical ba
 - Backtesting is analytical/simulated only; it must not place, route or execute real trades.
 - Portfolio-level strategy simulation, capital allocation/position-sizing models and detailed brokerage, tax and slippage modelling are outside this confirmed first-release scope and require separate requirements.
 
+
+### 8.6 Market candle response transparency
+
+Chart candle responses must provide complete provenance and explicitly represent missing data:
+- Return OHLCV values and the requested/resolved timeframe information for each genuine candle.
+- Include the data source, ingestion timestamp, quality status and freshness metadata.
+- Explicitly identify missing or unavailable candle ranges in the requested interval; do not make gaps indistinguishable from a continuous series.
+- Return a clear `data_unavailable` state when requested candle data does not exist (including when no usable candles are available for the requested range).
+- Never fabricate, synthesize or silently interpolate candles to fill missing ranges.
+- Preserve the distinction between genuine market observations and unavailable/missing data so the frontend can render and explain gaps accurately.
+- Any future explicitly calculated or derived candle series must be identified as derived and must not be represented as original provider observations.
+
+The exact response envelope, gap representation, quality/freshness enums and partial-data status semantics remain to be specified under O-21.
+
 ## 9. Technical definition governance and reproducibility
 
 API contracts must support:
