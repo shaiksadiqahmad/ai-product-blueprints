@@ -81,3 +81,5 @@ This matrix maps confirmed decisions to the canonical API PRD. It is a concise i
 | Difference 9 — Saved scanners | C — Minimal saved-scanner management, with user-controlled deletion | Save/list/retrieve/update and manually execute validated definitions. Scheduled execution and automatic alerts are deferred. No automatic deletion of active saved scanners. Explicit deletion moves the item to a recycle bin for 45 days; user may restore it or explicitly request permanent deletion sooner. After 45 days it may be permanently deleted. | 8.2, 13 |
 
 | Difference 10 — Watchlists | Combined basic management and enhanced organization: create/rename/delete; multiple watchlists; add/remove stocks; custom saved stock order; default percentage-change sort descending (biggest gainers first); sortable columns. Column sorting must not overwrite the saved custom order. | 8.3, 13 |
+
+| Difference 11 — Alerts | B — Include user-managed alert definitions: create, list/view, edit and delete. Automatic evaluation and notification delivery are deferred; definitions are configuration only and are not automatically active. | 2, 8.4, 13 |
