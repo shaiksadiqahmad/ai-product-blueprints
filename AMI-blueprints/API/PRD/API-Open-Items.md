@@ -165,6 +165,11 @@ These are already decided:
 
 ### O-35 — Security audit integrity, archival and retention
 
+- Define risk-based behavior when the dedicated audit destination is unavailable: classify operations into those that must fail closed (especially security-critical and privileged actions) and ordinary operations that may continue only with durable audit buffering/staging.
+- Define bounded buffer/staging capacity, backpressure and exhaustion behavior; alerting thresholds; and the exact point at which operations must be blocked rather than risk losing audit evidence.
+- Define reliable replay after recovery, including ordering/sequence handling, deduplication, gap detection/reconciliation and verification that all buffered events reached durable audit storage. Never silently discard events.
+- Define which audit events must be synchronously confirmed before an operation is considered successful, and which may be durably staged for asynchronous delivery; document the risk-based rationale and test failure scenarios.
+
 - Define the audit event schema and coverage for authentication/authorization decisions, privileged operations, policy changes, administrative/recovery actions, denied attempts, audit access and exports.
 - Ensure audit events are append-only; application/service roles and routine administrators must not have silent update/delete capabilities.
 - Define tamper-evidence and integrity verification (for example, cryptographic chaining, signed checkpoints or equivalent), including verification frequency, alerting and incident response when integrity checks fail.
