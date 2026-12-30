@@ -329,8 +329,11 @@ When a user explicitly requests historical data for an interval that overlaps ca
 - Preserve existing stored candles and their provenance. Any correction or refresh of existing data must be a separate, explicitly defined operation rather than an implicit side effect of gap backfill.
 - If no missing range exists, do not issue an unnecessary provider request; return a clear no-work/already-available outcome.
 - The resulting fetch remains a durable provider operation, subject to authorization, provider limits, batching, retry and idempotency rules.
+- When separate backfill requests overlap or require the same missing data, AMI must detect the overlap and coalesce the underlying provider work where possible, avoiding duplicate provider calls for the same data.
+- Coalescing must not erase the identity of the individual user requests: each request retains its own durable operation identity and user-visible status/outcome, even when some or all provider work is shared.
+- Shared work must remain idempotent, and completion or failure of shared batches must be reflected consistently in every dependent request.
 
-The confirmed policy is missing-range-only retrieval. Exact overlap detection, usable-data criteria, concurrent request coalescing and no-work response semantics remain contract details under O-22.
+The confirmed policy is missing-range-only retrieval with duplicate-work avoidance through coalescing, while preserving separate request identities and status. Exact overlap detection, usable-data criteria, coalescing implementation and no-work response semantics remain contract details under O-22.
 
 ### 8.9 Candle usability for backfill gap detection
 
