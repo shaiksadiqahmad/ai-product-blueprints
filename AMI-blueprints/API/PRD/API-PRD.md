@@ -264,6 +264,16 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Preserve the original notification and append-only acknowledgement, resolution, evidence/reference, actor and timestamp history for audit. Closure does not erase prior failure or recovery events.
 - Exact resolution states, required evidence by failure type, role mapping and API/UI contract remain under O-23.
 
+
+
+#### Recurring migration failures and notification lineage
+
+- Each distinct new occurrence of a migration failure after an earlier Critical notification has been resolved/closed must create a new Critical notification; do not reopen or mutate the previously closed notification.
+- Link the new notification to the related prior notification(s) so authorized operators can inspect the incident history and identify recurring failures.
+- The earlier notification remains closed with its original acknowledgement, resolution, evidence and audit history unchanged.
+- The new notification starts its own acknowledgement, reminder and escalation lifecycle, with its own identity, timestamps, status and audit events.
+- Define occurrence identity/deduplication boundaries, notification-link semantics and recurrence grouping in O-23.
+
 ## 6. Processing control and run lifecycle
 
 The API provides control-plane contracts for:
