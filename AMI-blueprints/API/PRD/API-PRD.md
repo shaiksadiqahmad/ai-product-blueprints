@@ -130,6 +130,21 @@ Confirmed access rules:
 
 A complete table-by-table matrix (owner, writer, readers, migration authority and DB role) is an implementation-blocking documentation item and is tracked in API-Open-Items.md. Do not infer table ownership from service-level labels.
 
+### 5.1 Database migration execution
+
+- API owns and maintains the version-controlled database migration scripts and the migration framework.
+- Migrations run as a dedicated, one-off deployment step/container, separate from normal API and Jobs application startup.
+- The deployment step applies the required migrations once, before the compatible API and Jobs application versions are started or promoted.
+- API and Jobs instances must not independently apply migrations during startup. Jobs must never execute migrations or alter schema.
+- Deployment must stop if a required migration fails; application versions that depend on the unapplied schema must not be started.
+- Migration execution must be serialized/locked so concurrent deployment instances cannot apply the same migration simultaneously.
+- Applied migration versions and outcomes must be recorded durably. Validate migrations before deployment and retain execution logs, duration, failures and diagnostics.
+- Use expand-and-contract changes where API/Jobs version compatibility requires staged schema evolution. Destructive or data-loss-risk migrations require explicit approval.
+- Roll back only where technically safe; otherwise use a tested forward-fix. Migration and application-version compatibility must be checked as part of release planning.
+
+The exact migration framework/tooling, deployment orchestration, compatibility matrix and approval/rollback procedure remain implementation details to specify. See O-23.
+
+
 ## 6. Processing control and run lifecycle
 
 The API provides control-plane contracts for:
