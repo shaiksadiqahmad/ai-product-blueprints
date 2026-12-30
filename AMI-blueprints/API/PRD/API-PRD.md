@@ -203,6 +203,16 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - A cancelled migration is not automatically considered successful or safe to retry. Apply the recovery and validation rules in Section 5.3 before resuming or deploying dependent versions.
 - Exact operator authorization, cancellation states and API/operational interface remain implementation details under O-23.
 
+
+### 5.7 Migration execution authorization and audit
+
+- Restrict migration initiation to an authorized deployment operator or the designated AMI technical owner through the controlled deployment process.
+- Restrict manual migration-cancellation requests to authorized operators. Apply the cooperative safe-stop rules in Section 5.6.
+- Regular application users and normal API/Jobs runtime processes must not independently initiate, execute or cancel schema migrations.
+- Enforce these boundaries through deployment permissions and infrastructure/DB credentials, not merely application-level conventions.
+- Maintain an auditable record for each initiation and cancellation action, including the actor/identity, timestamp, migration version and checksum, action, authorization context and final execution/cancellation outcome.
+- Exact role mapping, credential mechanism and audit schema remain implementation details under O-23.
+
 ## 6. Processing control and run lifecycle
 
 The API provides control-plane contracts for:
