@@ -141,6 +141,10 @@ These are already decided:
 - Never automatically downgrade to plaintext HTTP, skip peer validation or accept an unknown certificate as a recovery shortcut.
 
 - Define the service credential/token issuance and validation mechanism for Jobs calling API; credentials must be short-lived and cryptographically verifiable.
+- Assign API and Jobs distinct service identities and separate mTLS certificates; never share a certificate, private key or service identity between them.
+- Define an operation-level permission/scope matrix for each service identity, granting only the minimum required actions and rejecting all other calls by default.
+- Ensure compromise, revocation or replacement of one service identity does not implicitly grant or invalidate the other identity except where an explicitly documented shared trust-root response is required.
+- Define service identity naming, provisioning, ownership, audit and periodic access review; document how service-specific permissions are tested.
 - Define least-privilege scopes/permissions for each Jobs-to-API operation; reject unauthorized or out-of-scope calls.
 - Specify automated credential rotation, expiry, revocation and emergency compromise response without embedding long-lived secrets in images or source control.
 - Define secure local Windows/Docker development bootstrap and production/cloud identity integration without weakening the production security baseline.
