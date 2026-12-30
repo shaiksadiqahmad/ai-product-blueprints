@@ -77,7 +77,7 @@ Jobs:
 - Cannot modify API-owned tables or raw provider records, run migrations, or alter schema.
 - Records checkpoints, processing outcomes, lineage and diagnostics in its owned tables and agreed run/workflow records.
 
-Detailed stage algorithms, worker internals and transformation mechanics belong in the Jobs PRD.
+Jobs also owns execution orchestration: it resolves stage dependencies, advances processing stages, schedules and executes work, and records stage-level checkpoints and outcomes in Jobs-owned tables. The API owns the workflow control plane: request validation/authorization, durable workflow identity and lifecycle, user-visible status, and permitted cancellation/recovery controls. Jobs may progress execution only within API-authorized workflow policy; it cannot override API authorization or cancellation decisions. Detailed stage algorithms, worker internals and transformation mechanics belong in the Jobs PRD.
 
 ### 3.4 Shared Contracts
 Shared Contracts owns provider-neutral schemas, enums, request/response DTOs, task payloads, event envelopes and stable cross-repository interfaces. It contains no runtime business logic, credentials or DB access.
@@ -193,6 +193,8 @@ Keep these concepts distinct:
 
 Redis Pub/Sub alone must not be described as durable task delivery.
 
+The complete task/event naming scheme is to be redesigned as part of API–Jobs contract consolidation. Existing names are historical references only and are not approved contracts; each must be retained, replaced or deferred against the agreed first-release workflows. The task/event distinction and ownership model are confirmed, while individual names, envelopes and payload schemas remain open.
+
 The original PRD's event names are not approved contracts. The user confirmed that the complete task/event naming scheme must be reviewed and redesigned as part of API–Jobs contract consolidation. Preserve original names as historical reference only; retain, replace or defer each name after reviewing first-release workflows and deferred capabilities.
 
 ## 8. Scanner and analytical read APIs
@@ -210,7 +212,7 @@ The LLM must not generate arbitrary SQL or access database credentials.
 
 Execution boundary:
 - Bounded queries over existing prepared data/detections may be synchronous.
-- Expensive, market-wide historical or recomputation scans execute asynchronously through Jobs and return a durable run ID/status resource.
+- Computational scans, including market-wide pattern evaluation and historical/recomputation scans, execute through Jobs and return a durable run ID/status resource. API owns request interpretation/validation, authorization, run request management and result retrieval.
 - API read requests must not implicitly start ingestion, aggregation, indicator calculation or pattern scans.
 - Heavy scan results must be reproducible and linked to immutable run snapshots.
 
@@ -308,7 +310,7 @@ The API architecture/PRD is ready for implementation planning when:
 - Redis + Celery transports durable tasks; DB state remains authoritative; at-least-once/idempotent behavior is tested.
 - Commands, events and workflow orchestration are distinct.
 - API reads do not start ingestion/preparation/scans implicitly.
-- Bounded scanner lookup and asynchronous heavy scan execution are separated.
+- API owns natural-language interpretation and scan validation; Jobs owns computational scanner execution and pattern detection. API may serve bounded reads of already persisted results.
 - Processing run/cycle history, single-run concurrency, checkpoint, retry, interruption and recovery contracts are documented.
 - Live processing and real-time alerts are excluded from first-release acceptance criteria.
 - Technical definition versioning, dependency governance, reproducibility and explainability are represented in contracts.
