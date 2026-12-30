@@ -22,6 +22,7 @@ This matrix maps confirmed decisions to the canonical API PRD. It is a concise i
 
 | Decision area | Confirmed requirement | API PRD section |
 |---|---|---|
+| API versioning | Explicit versioned route namespace from first release; backward-compatible changes within a version; new version for breaking changes; controlled deprecation period before retirement | 13.1 |
 | Shared historical data | Central provider-independent historical store shared across accounts; market-wide scans independent of broker account | 2, 5 |
 | Provider scope | Upstox first; future provider support without first-release failover commitment | 2, 4 |
 | Processing control | Manual trigger; resume from verified checkpoint for user-requested processing; date-range backfill | 6 |
