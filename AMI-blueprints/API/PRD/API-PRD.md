@@ -32,11 +32,12 @@ Included:
 - Historical charts and technical overlays.
 - Historical pattern analysis and basic backtesting; advanced simulation/portfolio/execution modelling requires separate requirements.
 - Scan history, explainability and exports.
+- User-managed alert definitions (create, view/list, edit and delete); automatic evaluation and notification delivery are deferred.
 - Processing control, durable run history, recovery and diagnostics.
 
 Deferred from the first release:
 - Live tick processing/distribution and live candle construction.
-- Real-time alert evaluation and delivery.
+- Automatic alert evaluation and notification delivery.
 - News aggregation/news-driven impact intelligence.
 - Analyst research/opinion aggregation.
 - Global-event intelligence.
@@ -262,6 +263,16 @@ The first release supports user-managed watchlists:
 
 Watchlist deletion is user-initiated; automatic deletion/retention behavior and detailed lifecycle rules remain subject to the applicable user-data governance policy.
 
+
+### 8.4 Alert definitions
+
+The first release supports management of user-defined alert definitions:
+- Users can create alert definitions.
+- Users can list and view their definitions.
+- Users can edit and delete their definitions.
+- Alert definitions are configuration records only in the first release; saving one does not activate automatic monitoring or evaluation.
+- Automatic alert evaluation and notification delivery are deferred and must not be implied as available by the API or UI.
+
 ## 9. Technical definition governance and reproducibility
 
 API contracts must support:
@@ -356,7 +367,7 @@ The API architecture/PRD is ready for implementation planning when:
 - API reads do not start ingestion/preparation/scans implicitly.
 - API owns natural-language interpretation and scan validation; Jobs owns computational scanner execution and pattern detection. API may serve bounded reads of already persisted results.
 - Processing run/cycle history, single-run concurrency, checkpoint, retry, interruption and recovery contracts are documented.
-- Live processing and real-time alerts are excluded from first-release acceptance criteria.
+- Live processing, automatic alert evaluation and notification delivery are excluded from first-release acceptance criteria. User-managed alert-definition CRUD is included.
 - Technical definition versioning, dependency governance, reproducibility and explainability are represented in contracts.
 - Exports/files and destructive deletion safeguards are defined.
 - OpenAPI and shared schemas have contract tests; integration tests cover provider gateway, queue failure, retries, restart recovery and permission boundaries.
