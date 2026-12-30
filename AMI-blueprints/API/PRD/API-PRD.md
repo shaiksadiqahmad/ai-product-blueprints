@@ -320,6 +320,8 @@ Checkpoint and retry expectations:
 - Preserve successful committed work and checkpoints.
 - Retries are idempotent and dependency-aware.
 - Users can inspect failed work and retry eligible subsets (e.g. failed stage, instrument or range), with dependency expansion semantics made explicit in the contract.
+- For a partially failed task, the default retry action retries only eligible failed or unfinished work units, preserving successfully completed and durably committed units. Users may explicitly choose a full rerun when the task type supports it; the UI/API must clearly distinguish this from the default failed-work retry.
+- A full rerun must use stable task/run identities and idempotent processing safeguards, retain the original attempt and its results in history, and must not silently overwrite or erase prior successful outputs or provenance. Define dependency expansion and eligibility before retrying selected work.
 
 Unexpected restart:
 - Detect stale RUNNING records using worker heartbeat/lease or equivalent liveness evidence.
