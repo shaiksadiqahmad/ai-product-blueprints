@@ -216,6 +216,12 @@ These are already decided:
 - Prevent search interfaces from modifying/deleting records or enabling uncontrolled bulk extraction; define export thresholds, approvals and alerting for unusual or high-volume access.
 
 
+- Define the audit-event fields and provenance rules for responsible service identity, exact software/build or artifact version, and materially relevant configuration/authorization-policy version identifiers. Specify stable immutable identifiers and, where useful, cryptographic hashes/references; do not copy full configuration or policy contents into audit records.
+- Define how build/artifact and policy/configuration versions are sourced and correlated to the deployed/effective versions at event time, including rolling deployments, mixed-version services, policy propagation delays and missing/unknown identifiers.
+- Ensure provenance metadata cannot contain secrets or confidential configuration values; add schema validation and automated leakage tests for event creation, search, export, archive and diagnostics.
+- Test that recorded identifiers resolve to the correct deployed artifacts and effective policy/configuration versions for historical investigations, including deployment and policy-rollout boundaries.
+
+
 ### O-33 — User task pause and resume contract
 
 - Define which task types support pause/resume and the safe checkpoint boundaries for each; tasks that cannot safely pause must return a clear unsupported/not-safe outcome.
