@@ -30,7 +30,7 @@ Included:
 - Technical indicators and governed, versioned pattern definitions.
 - Market-wide scans and traditional filters.
 - Historical charts and technical overlays.
-- Historical pattern analysis and basic backtesting; advanced simulation/portfolio/execution modelling requires separate requirements.
+- Historical pattern analysis and basic hypothetical strategy backtesting, including user-defined entry, stop-loss and target conditions with historical outcome analysis; no real trade execution. Advanced portfolio/capital-allocation modelling and detailed execution-cost simulation require separate requirements.
 - Scan history, explainability and exports.
 - User-managed alert definitions (create, view/list, edit and delete); automatic evaluation and notification delivery are deferred.
 - Processing control, durable run history, recovery and diagnostics.
@@ -41,7 +41,7 @@ Deferred from the first release:
 - News aggregation/news-driven impact intelligence.
 - Analyst research/opinion aggregation.
 - Global-event intelligence.
-- Advanced backtesting and simulation.
+- Advanced portfolio-level backtesting, capital-allocation/position-sizing simulation and detailed execution-cost modelling.
 
 These are deferred capabilities, not cancelled product ambitions. See API-Open-Items.md for boundaries and dependencies.
 
@@ -272,6 +272,15 @@ The first release supports management of user-defined alert definitions:
 - Users can edit and delete their definitions.
 - Alert definitions are configuration records only in the first release; saving one does not activate automatic monitoring or evaluation.
 - Automatic alert evaluation and notification delivery are deferred and must not be implied as available by the API or UI.
+
+
+### 8.5 Basic historical backtesting
+
+The first release includes historical pattern analysis and basic hypothetical backtesting:
+- Users can evaluate historical pattern occurrences and define hypothetical entry, stop-loss and target conditions.
+- The system evaluates those conditions against historical market data and reports the resulting historical outcomes.
+- Backtesting is analytical/simulated only; it must not place, route or execute real trades.
+- Portfolio-level strategy simulation, capital allocation/position-sizing models and detailed brokerage, tax and slippage modelling are outside this confirmed first-release scope and require separate requirements.
 
 ## 9. Technical definition governance and reproducibility
 
