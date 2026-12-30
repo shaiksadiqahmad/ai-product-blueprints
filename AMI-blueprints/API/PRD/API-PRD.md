@@ -168,6 +168,17 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Never automatically reverse partially applied changes unless rollback is proven safe. Prefer a tested corrective/forward-fix when reversal could cause data loss or inconsistency.
 - After recovery, verify schema state and application compatibility before allowing deployment to proceed.
 
+### 5.4 Migration approval and risk governance
+
+- Routine, backward-compatible, non-destructive migrations may follow the normal reviewed release and deployment process.
+- Migrations that delete or irreversibly transform data, drop tables/columns, narrow or reinterpret stored values, or otherwise create material data-loss or compatibility risk require explicit approval from the designated AMI product/technical owner before deployment.
+- The approval request must include an impact assessment identifying affected tables/columns, dependent API/Jobs versions and consumers, expected data changes, compatibility implications, and the reason the change is necessary.
+- Before an approved destructive or high-risk migration, define and verify a suitable backup/recovery plan, including how data can be restored or reconstructed and what limitations apply. A backup must not be assumed usable without validation.
+- Require evidence of migration testing against representative data, preconditions and postconditions, expected duration/operational impact, and a tested rollback or forward-fix/recovery plan.
+- Record the approver, approval time, migration version/checksum, deployment identity and outcome in an auditable record. Approval applies to the reviewed migration content; material changes to that content require renewed review and approval.
+- Do not treat a successful automated test or deployment pipeline status as a substitute for the required explicit approval.
+
+
 
 
 
