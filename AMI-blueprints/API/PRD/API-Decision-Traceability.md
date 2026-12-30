@@ -25,6 +25,7 @@ This matrix maps confirmed decisions to the canonical API PRD. It is a concise i
 | API versioning | Explicit versioned route namespace from first release; backward-compatible changes within a version; new version for breaking changes; controlled deprecation period before retirement | 13.1 |
 | Shared historical data | Central provider-independent historical store shared across accounts; market-wide scans independent of broker account | 2, 5 |
 | Provider scope | Upstox first; future provider support without first-release failover commitment | 2, 4 |
+| API technology and Upstox SDK | .NET API confirmed; use the official Upstox .NET SDK directly inside the API provider-integration boundary; keep provider models out of Shared Contracts, Jobs and Frontend | 3, 4 |
 | Processing control | Manual trigger; resume from verified checkpoint for user-requested processing; date-range backfill | 6 |
 | Concurrency | One processing run at a time initially; enforce system-wide | 6 |
 | Run history | Preserve each attempt truthfully and expose aggregate processing-cycle recovery state | 6 |
