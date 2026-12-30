@@ -9,6 +9,13 @@ Consumed by `market-intel-api`, `market-intel-jobs`, and `market-intel-frontend`
 
 ---
 
+## Provider-specific reference
+
+- [Upstox Provider Reference](./Upstox-Provider-Reference.md) — Upstox-specific endpoints, request/response conventions, SDK surface, authentication, provider errors, rate limits and source register.
+- This is a provider reference for the API integration boundary. It is **not** a provider-neutral shared contract and does not authorize Upstox SDK types or provider-specific DTOs in Jobs or Frontend.
+
+---
+
 ## 1. Why this exists
 
 Splitting the platform into three separate repos creates a cross-cutting concern that no single repo can own: **shared vocabulary**.
