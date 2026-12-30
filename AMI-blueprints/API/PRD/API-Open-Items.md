@@ -143,6 +143,10 @@ These are already decided:
 - Define the service credential/token issuance and validation mechanism for Jobs calling API; credentials must be short-lived and cryptographically verifiable.
 - Assign API and Jobs distinct service identities and separate mTLS certificates; never share a certificate, private key or service identity between them.
 - Define an operation-level permission/scope matrix for each service identity, granting only the minimum required actions and rejecting all other calls by default.
+- Enforce authentication and authorization on every API request; do not treat a trusted mTLS connection as blanket permission for all endpoints or resources.
+- Define operation-level and resource-level authorization checks, default-deny behavior, and explicit prohibitions for Jobs (including user-credential access and administrative operations unless separately approved and narrowly scoped).
+- Define audit requirements for sensitive/privileged service actions and denied attempts, including service identity, operation, target/resource, outcome, timestamp and correlation context; protect audit records from unauthorized alteration.
+- Specify authorization policy evaluation, policy-change governance, test coverage and behavior when the authorization service/policy is unavailable (fail closed for protected operations).
 - Ensure compromise, revocation or replacement of one service identity does not implicitly grant or invalidate the other identity except where an explicitly documented shared trust-root response is required.
 - Define service identity naming, provisioning, ownership, audit and periodic access review; document how service-specific permissions are tested.
 - Define least-privilege scopes/permissions for each Jobs-to-API operation; reject unauthorized or out-of-scope calls.
