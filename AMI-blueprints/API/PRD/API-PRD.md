@@ -231,7 +231,10 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Preserve the relationship between retries and the original migration while retaining a distinct record for each attempt.
 - Migration history must be protected from ordinary application-user modification and remain available for operational investigation and audit.
 - Define retention, access and archival rules for migration history without weakening the requirement to preserve failed and cancelled attempt records.
-- Exact audit schema, retention period and archival mechanism remain implementation details under O-23.
+- Historical migration-attempt records are immutable through normal application and administrative interfaces, including interfaces available to super-admins. Corrections or supplemental context must be appended as new audit entries linked to the original; the original record remains unchanged. Any exceptional infrastructure-level retention or archival operation must itself be controlled and auditable.
+- Apply role-based access: designated AMI technical owners and authorized deployment operators may view full history and diagnostics; developers receive read-only access to records relevant to their responsibilities; regular application users have no access to internal migration history. Access to sensitive diagnostics must be logged.
+- Authorized technical owners and deployment operators may export migration history for audit and incident investigation in CSV or JSON. Exports must respect the same role-based permissions and include relevant migration versions/checksums, timestamps, outcomes and recovery records without exposing secrets, credentials or sensitive connection details. Record the exporting identity and timestamp.
+- Exact audit schema, retention period, archival mechanism, export schema and detailed role mapping remain implementation details under O-23.
 
 ## 6. Processing control and run lifecycle
 
