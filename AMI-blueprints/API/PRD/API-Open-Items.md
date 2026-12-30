@@ -59,6 +59,9 @@
 
 | O-30 | Jobs scheduling priorities, fairness and resource-aware admission | Define task priority classes and precedence (including urgent recovery); interactive versus background service objectives; per-user/account fairness and anti-monopolization; starvation prevention/aging; CPU, memory, database, provider and worker capacity signals; resource estimation and admission thresholds; concurrency/reserved-capacity policies; preemption or safe-yield rules; maintenance windows; priority override authorization and audit; measurable scheduling/service objectives | Balances responsive user operations, reliable recovery and large background workloads without starving tasks or exhausting shared capacity |
 
+
+| O-31 | Jobs queue visibility, status and wait-time estimates | Define user-visible task states and status detail; ownership-scoped queue queries and pagination; fields safe to expose; priority-category visibility; ETA calculation inputs, confidence/uncertainty and omission rules; administrator roles and system-wide queue/capacity metrics; cross-user privacy and sensitive payload redaction; separate permissions for queue viewing versus task control; audit and API/UI contract | Provides transparent task progress while preserving tenant/user privacy and operational security |
+
 ## 3. Explicitly deferred / backlog
 
 | Item | Status | Notes |
