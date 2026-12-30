@@ -213,6 +213,14 @@ Traditional structured-filter requests follow the same validation and execution 
 
 The LLM must not generate arbitrary SQL or access database credentials.
 
+### 8.1 Other AI capabilities and ownership
+
+- API owns AI orchestration across AMI: configured LLM integration, prompt and tool-call coordination, response validation, authorization and user-facing AI workflow contracts.
+- Jobs supplies computational analysis, detected patterns, indicator outputs and other verified analytical data. Jobs does not become the owner of LLM orchestration.
+- AI-assisted explanations of already-detected technical patterns may be included in the technical-analysis-first release, using detection evidence and computational outputs supplied by Jobs. The explanation must distinguish verified source data and deterministic findings from AI-generated interpretation.
+- AI-assisted research reports and analysis of uploaded chart screenshots are deferred until their respective capabilities are separately scoped and approved.
+- This release-based deferral does not cancel those capabilities from the broader AMI roadmap.
+
 Execution boundary:
 - Bounded queries over existing prepared data/detections may be synchronous.
 - Computational scans, including market-wide pattern evaluation and historical/recomputation scans, execute through Jobs and return a durable run ID/status resource. API owns request interpretation/validation, authorization, run request management and result retrieval.
