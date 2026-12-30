@@ -278,7 +278,10 @@ The first release supports management of user-defined alert definitions:
 
 The first release includes historical pattern analysis and basic hypothetical backtesting:
 - Users can evaluate historical pattern occurrences and define hypothetical entry, stop-loss and target conditions.
-- The system evaluates those conditions against historical market data and reports the resulting historical outcomes.
+- Users can select any individual stock or a user-selected group of stocks for backtesting; a prior AMI pattern scan is not required.
+- Users can also start a backtest from AMI pattern-scan results, selecting all or a subset of the returned stocks.
+- The backtesting workflow must therefore support both direct stock selection and scan-result handoff; it must not be architecturally dependent on the scanner.
+- The system evaluates the selected stocks and conditions against historical market data and reports the resulting historical outcomes.
 - Backtesting is analytical/simulated only; it must not place, route or execute real trades.
 - Portfolio-level strategy simulation, capital allocation/position-sizing models and detailed brokerage, tax and slippage modelling are outside this confirmed first-release scope and require separate requirements.
 
