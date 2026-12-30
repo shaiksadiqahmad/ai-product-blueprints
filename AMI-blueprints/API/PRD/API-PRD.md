@@ -245,6 +245,8 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Critical notifications must be sent through an out-of-band channel such as email and must not depend on an operator having AMI open. In-app notifications remain available for authorized users.
 - Critical migration notifications require acknowledgement by an authorized operator. Warning notifications support acknowledgement but do not require it; Information notifications do not require acknowledgement.
 - Record the acknowledging operator identity and acknowledgement timestamp as an auditable notification event. Acknowledgement confirms receipt only; it does not resolve, close or change the underlying migration failure, recovery requirement or migration status.
+- If a Critical notification remains unacknowledged, issue reminders after configurable acknowledgement intervals and escalate to additional designated AMI technical owners/deployment operators according to a configurable escalation policy. Continue the configured reminder/escalation process until an authorized operator acknowledges the notification or the notification is superseded by an explicitly recorded lifecycle outcome.
+- Record reminder and escalation attempts, recipients, timestamps and delivery outcomes for audit. Do not interpret escalation or acknowledgement as resolution; the underlying migration issue remains open until separately resolved and validated.
 - Notification delivery channels, recipient routing, retry/escalation behavior and delivery audit details remain to be defined under O-23.
 - Exact audit schema, retention period, archival mechanism, export schema and detailed role mapping remain implementation details under O-23.
 
