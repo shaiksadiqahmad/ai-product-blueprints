@@ -165,6 +165,11 @@ These are already decided:
 
 ### O-35 — Security audit integrity, archival and retention
 
+- Design independent periodic audit-integrity verification; do not rely only on the audit-storage system's self-checks. Define verification frequency, checkpoint cadence and coverage for modification, deletion, insertion, truncation, sequence/chain breaks and archive transitions.
+- Protect cryptographic integrity checkpoints (for example, signed chain roots/manifests) and verification evidence outside the audit-storage trust boundary, with independently controlled signing keys, access permissions, backup and rotation/recovery procedures. Define key custody and compromise response.
+- Persist verification outcomes as separately protected evidence, including scope, checkpoint/reference, verifier identity/version, time, result and detected gaps; alert on failures and retain evidence for investigation without exposing secrets.
+- Test tampering and failure scenarios, including audit-store compromise, checkpoint alteration/deletion, missing segments, archive/restore and verifier unavailability; demonstrate that independent verification detects discrepancies.
+
 - Define the clock-synchronization standard and operational monitoring for API, Jobs, audit storage and other event-producing components; store audit timestamps in UTC and specify timestamp precision and handling of clock drift, unsynchronized clocks and time corrections.
 - Define correlation/trace identifiers and per-source sequence or causal-order metadata for reconstructing related events across services and asynchronous delivery. Specify ordering guarantees and limitations; timestamps alone must not be treated as definitive cross-service ordering evidence.
 - Test clock skew, delayed/reordered delivery, duplicate events, service restarts and clock corrections to ensure investigators can reconstruct event relationships and identify uncertainty.
