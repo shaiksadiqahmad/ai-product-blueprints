@@ -192,6 +192,17 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Preserve the migration lock and durable execution state until the operation is confirmed safely stopped or reconciled. Resume only under the safe-recovery rules in Section 5.3.
 - Exact thresholds, alert routing and per-operation configuration remain implementation details under O-23.
 
+
+### 5.6 Manual migration cancellation
+
+- Provide an explicit, authorized operator action to request cancellation of a running migration.
+- Cancellation is cooperative: it is a request to the migration runner, not an immediate process kill. The runner must determine whether the current operation can be stopped safely.
+- Transactional work should roll back where the database and operation support safe rollback. Non-transactional work must stop only at a documented safe boundary/checkpoint; do not interrupt an operation in a way that leaves untracked partial changes.
+- Preserve durable migration status, completed checkpoints, logs and diagnostics, and record the cancellation request and its final outcome.
+- Keep the migration lock and block dependent API/Jobs deployment until the runner has safely stopped and the resulting database state has been inspected and reconciled.
+- A cancelled migration is not automatically considered successful or safe to retry. Apply the recovery and validation rules in Section 5.3 before resuming or deploying dependent versions.
+- Exact operator authorization, cancellation states and API/operational interface remain implementation details under O-23.
+
 ## 6. Processing control and run lifecycle
 
 The API provides control-plane contracts for:
