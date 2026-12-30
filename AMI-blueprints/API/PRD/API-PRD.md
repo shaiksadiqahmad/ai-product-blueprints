@@ -585,7 +585,7 @@ The API is the trust boundary for frontend and provider operations. Requirements
 - Correlation IDs and auditable administrative/recovery actions.
 - Consistent structured errors for validation, authorization, conflicts, provider limits, unavailable dependencies and partial operations.
 
-Jobs-to-API communication must use strong service authentication: short-lived service credentials/tokens, narrowly scoped permissions, automated rotation and revocation, and auditable issuance/use. Do not rely on a permanent shared API key as the production security model. The exact credential-issuance/validation mechanism, local-development bootstrap, rotation/revocation protocol, service-network exposure and detailed error taxonomy remain implementation details under O-34.
+Jobs-to-API communication must use strong service authentication: short-lived service credentials/tokens, narrowly scoped permissions, automated rotation and revocation, and auditable issuance/use. Do not rely on a permanent shared API key as the production security model. Internal API–Jobs traffic must use mutual TLS (mTLS): both services validate the peer's certificate identity and encrypt traffic, including within private Docker networks. Certificate issuance, trust configuration, rotation and revocation must be managed; local development must provide a practical automated certificate bootstrap without weakening the production baseline. Detailed credential lifecycle and certificate operations remain under O-34.
 
 ### API rate limits, quotas and resource protection
 
