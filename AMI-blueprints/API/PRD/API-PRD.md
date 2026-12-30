@@ -321,6 +321,12 @@ The LLM must not generate arbitrary SQL or access database credentials.
 - Corrections or supplemental context must be appended as new audit entries linked to the original record; the original record and its recorded outcome remain preserved.
 - Retention and archival must follow an explicitly defined policy. Any exceptional infrastructure-level retention or archival operation must itself be controlled and auditable, and must not permit silent alteration of historical records.
 
+- Restrict migration-history access by role. Designated AMI technical owners and authorized deployment operators may access the complete history, including sensitive diagnostics and recovery details.
+- Developers may have read-only access to migration records relevant to their responsibilities; they cannot modify records or perform migration operations through this access.
+- Regular application users have no access to internal migration history.
+- Access to sensitive migration diagnostics and other restricted migration-history information must itself be logged and auditable.
+- Exact role mapping, scope of developer access and audit-event details remain implementation details under O-23.
+
 ### 8.1 Other AI capabilities and ownership
 
 - API owns AI orchestration across AMI: configured LLM integration, prompt and tool-call coordination, response validation, authorization and user-facing AI workflow contracts.
