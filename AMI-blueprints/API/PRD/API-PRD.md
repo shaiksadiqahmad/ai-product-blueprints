@@ -253,6 +253,17 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Notification delivery channels, recipient routing, retry/escalation behavior and delivery audit details remain to be defined under O-23.
 - Exact audit schema, retention period, archival mechanism, export schema and detailed role mapping remain implementation details under O-23.
 
+
+
+#### Critical migration notification resolution and closure
+
+- Acknowledgement and resolution are separate actions. Acknowledgement confirms receipt only and must not close the notification or imply that the migration issue is fixed.
+- Only an authorized designated AMI technical owner or deployment operator may explicitly resolve/close a Critical migration notification.
+- The resolution action must record a meaningful reason and/or reference the recovery action, incident, or corrective change that addressed the issue.
+- Where applicable, closure requires confirmation that migration recovery/retry succeeded and the required post-recovery schema and compatibility validation completed successfully. A successful retry alone must not silently close the notification.
+- Preserve the original notification and append-only acknowledgement, resolution, evidence/reference, actor and timestamp history for audit. Closure does not erase prior failure or recovery events.
+- Exact resolution states, required evidence by failure type, role mapping and API/UI contract remain under O-23.
+
 ## 6. Processing control and run lifecycle
 
 The API provides control-plane contracts for:
