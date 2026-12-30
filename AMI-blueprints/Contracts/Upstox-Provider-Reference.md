@@ -776,6 +776,8 @@ This policy distinguishes useful partial data from completion of the user's full
 
 The provider-operation contract remains the place to define the exact cross-service status enum, transitions, retry exhaustion policy, progress fields and recovery semantics. This provider reference records the confirmed Upstox integration handling and does not independently redefine those shared contract schemas.
 
+**Confirmed AMI request-batching and rate-limit handling (2026-12-30):** AMI may split a large historical-data request into multiple provider batches to comply with Upstox date-window limits. For example, a one-year request at an interval whose maximum request window is one month will be divided into month-sized date ranges; those batches remain part of one AMI operation. The API must queue and coordinate provider calls through a central rate limiter shared by all AMI operations using the same Upstox account, rather than allowing individual operations to issue uncoordinated calls. The limiter must enforce the currently documented provider quotas, adapt when provider limits or account entitlements change, and avoid treating a quota as an unlimited-call allowance. Rate-limited calls must be retried with bounded backoff; retries must remain safe against duplicate ingestion. A large backfill must not monopolise the provider-call capacity to the detriment of other work. Exact quota values are provider-reference evidence and must be revalidated against current official documentation before implementation; they are not hard-coded into the provider-neutral shared operation schema.
+
 ### 19.9 AMI timestamp normalization policy
 
 The following is the confirmed AMI ingestion/contract policy for Upstox candle timestamps:
