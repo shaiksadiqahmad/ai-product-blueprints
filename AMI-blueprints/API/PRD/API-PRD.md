@@ -144,6 +144,20 @@ A complete table-by-table matrix (owner, writer, readers, migration authority an
 
 The exact migration framework/tooling, deployment orchestration, compatibility matrix and approval/rollback procedure remain implementation details to specify. See O-23.
 
+### 5.2 API/Jobs schema-version compatibility
+
+- API, Jobs and the database schema may temporarily be on different release versions only when the combination is explicitly declared compatible in the release plan.
+- Use backward-compatible expand-and-contract migrations for changes that span independently deployed API and Jobs versions.
+- **Expand:** add new tables, columns or indexes in a way that remains compatible with the currently deployed application versions; avoid removing or repurposing structures still in use.
+- Deploy API and Jobs versions that can operate safely against the expanded schema, using a documented deployment order and compatibility matrix.
+- **Migrate usage:** move application reads/writes to the new structures, with any required data migration or dual-read/write period explicitly designed, observable and tested.
+- **Contract:** remove obsolete structures only in a later migration after all deployed API/Jobs versions no longer depend on them. Destructive cleanup is a separate, explicitly approved deployment step.
+- Do not deploy an API or Jobs version against a schema version outside its declared compatibility range. If compatibility cannot be maintained during a rolling or staged deployment, use a coordinated deployment/maintenance window rather than exposing an unsupported version combination.
+- Test supported old/new API, Jobs and schema combinations before release; monitor migration and application behavior through each stage.
+
+The precise compatibility matrix, deployment order, data-migration strategy and rollback/forward-fix procedure remain part of O-23.
+
+
 
 ## 6. Processing control and run lifecycle
 
