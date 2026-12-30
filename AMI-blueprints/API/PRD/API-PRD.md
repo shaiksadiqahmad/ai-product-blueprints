@@ -286,6 +286,8 @@ The first release includes historical pattern analysis and basic hypothetical ba
 - The user may explicitly request a fresh scan using the changed criteria. Only that explicit action may refresh the stock selection from the new scan results.
 - The backtesting workflow must therefore support both direct stock selection and scan-result handoff; it must not be architecturally dependent on the scanner.
 - A single backtest run may include multiple independently evaluated patterns; results must remain separately identifiable for each pattern.
+- A completed backtest must provide an overall summary (including success rate, total occurrences and outcome statistics), detailed stock-wise results for every selected stock and pattern, and visual analysis charts.
+- Visual analysis must show historical pattern occurrences and clearly mark the hypothetical entry, stop-loss, target and exit points on the relevant historical chart. The visual evidence must correspond to the reported backtest result and selected pattern.
 - Combining multiple patterns and indicators through logical operators (for example, AND/OR strategy composition) is not included in this basic multi-pattern capability. Treat it as a separate advanced capability requiring its own requirements and validation rules.
 - The system evaluates the selected stocks and conditions against historical market data and reports the resulting historical outcomes.
 - Backtesting is analytical/simulated only; it must not place, route or execute real trades.
