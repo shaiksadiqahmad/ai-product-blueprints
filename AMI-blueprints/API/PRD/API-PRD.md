@@ -248,6 +248,20 @@ Deletion and recovery policy:
 - Restore, delete and permanent-delete actions must be authorized, attributable to the user and auditable.
 - The 45-day expiry applies only after the user has explicitly moved the scanner to the recycle bin; it is not permission to delete active saved scanners.
 
+
+### 8.3 Watchlists
+
+The first release supports user-managed watchlists:
+- Users can create, rename and delete watchlists.
+- A user may maintain multiple watchlists.
+- Users can add and remove stocks in each watchlist.
+- Users can arrange stocks in a custom order and retain that order as a saved preference.
+- The default displayed sort is percentage change, descending, with the biggest gainers at the top.
+- Users can sort by clicking any displayed column heading, using standard table-sorting behavior.
+- Applying a column sort is a view-level sorting operation and must not overwrite the saved custom order. The user can return to the custom order.
+
+Watchlist deletion is user-initiated; automatic deletion/retention behavior and detailed lifecycle rules remain subject to the applicable user-data governance policy.
+
 ## 9. Technical definition governance and reproducibility
 
 API contracts must support:
