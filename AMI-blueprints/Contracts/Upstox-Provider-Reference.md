@@ -1,7 +1,7 @@
 # Upstox Provider Reference
 
 **Document:** Upstox Provider Reference  
-**Version:** 0.1.0 — initial verified reference baseline  
+**Version:** 0.1.1 — Historical Candle V3 SDK/schema verification  
 **Status:** Working reference; endpoint coverage is intentionally incremental  
 **Last reviewed:** 2026-12-30  
 **Applies to:** AMI API (.NET) — first provider integration  
@@ -650,3 +650,110 @@ All links below are official Upstox documentation, official SDK source or the pu
 - Keep provider-specific DTOs and SDK mappings here or in API-owned integration documentation; do not move them into provider-neutral Shared Contracts.
 - If an Upstox change affects AMI's cross-service payloads or ownership boundaries, update the relevant AMI PRD/Contracts artefacts separately through their normal approval workflow.
 - A provider-reference update does not, by itself, approve a new AMI feature or change first-release scope.
+
+---
+
+## 19. Verification addendum — Historical Candle V3 and .NET SDK (2026-12-30)
+
+This section supersedes any conflicting earlier statements in Sections 3.2, 3.3, 7.5 and 7.6. It records the endpoint and SDK source inspection completed on 2026-12-30.
+
+### 19.1 Published SDK version
+
+- NuGet currently lists `upstox-dotnet-sdk` version **2.9.0**, last updated 2026-12-21.
+- The matching official source tag is `v2.9.0`.
+- The tagged project file targets `.NET 8.0` and declares package version `2.9.0`.
+- The earlier apparent mismatch between NuGet and repository metadata is resolved. The previous 2.8.0/2.9.0 discrepancy was based on an earlier/stale NuGet result.
+- This verifies the currently published version; AMI's final package pin remains an implementation/dependency-management decision.
+
+Sources: [NuGet 2.9.0](https://www.nuget.org/packages/upstox-dotnet-sdk), [SDK project file at v2.9.0](https://github.com/upstox/upstox-dotnet/blob/v2.9.0/src/UpstoxClient/UpstoxClient.csproj).
+
+### 19.2 Exact SDK method and request construction
+
+The official SDK source at tag `v2.9.0` defines the range method on `UpstoxClient.Api.IHistoryV3Api` as:
+
+```csharp
+Task<IGetHistoricalCandleDataWithFromDateApiResponse>
+GetHistoricalCandleDataWithFromDateAsync(
+    string? instrumentKey = default,
+    string? unit = default,
+    int? interval = default,
+    string? toDate = default,
+    string? fromDate = default,
+    CancellationToken cancellationToken = default);
+```
+
+Parameter types are nullable strings for instrument key, unit and dates; nullable integer for interval; and a CancellationToken.
+
+The implementation sends GET to `/v3/historical-candle/{instrumentKey}/{unit}/{interval}/{to_date}/{from_date}`, URL-escapes path values and passes the cancellation token to `HttpClient.SendAsync`.
+
+The SDK also exposes a separate `GetHistoricalCandleDataAsync(...)` method for the path without `from_date`. Use the range method when both dates are supplied; use the no-from-date method when intentionally requesting the provider default range. Do not assume that passing null to the range method is equivalent to omitting the path segment.
+
+Source: [HistoryV3Api.cs at v2.9.0](https://github.com/upstox/upstox-dotnet/blob/v2.9.0/src/UpstoxClient/Api/HistoryV3Api.cs). Source file blob SHA: `7efcb7aeef7f9146c04494ddfcea9708949fb5af`.
+
+### 19.3 Exact SDK response model
+
+| SDK member | C# type |
+|---|---|
+| `GetHistoricalCandleResponse.Status` | `StatusEnum?` |
+| `GetHistoricalCandleResponse.Data` | `HistoricalCandleData?` |
+| `HistoricalCandleData.Candles` | `List<List<Object>>?` |
+| `GetHistoricalCandleResponse.AdditionalProperties` | `Dictionary<string, JsonElement>` |
+| `HistoricalCandleData.AdditionalProperties` | `Dictionary<string, JsonElement>` |
+
+The status enum contains `Success`, `Error` and `PartialSuccess`. The generated candle model does not define named timestamp/OHLC/volume/OI properties or strongly typed tuple elements. It exposes a nested generic list.
+
+Reviewed source blobs:
+- [GetHistoricalCandleResponse.cs](https://github.com/upstox/upstox-dotnet/blob/v2.9.0/src/UpstoxClient/Model/GetHistoricalCandleResponse.cs) — `a63b77c550df38022042708347e92a4d46e3eada`.
+- [HistoricalCandleData.cs](https://github.com/upstox/upstox-dotnet/blob/v2.9.0/src/UpstoxClient/Model/HistoricalCandleData.cs) — `3a6ebb0888bf95b448374ee127faa9d2c0d40d29`.
+
+### 19.4 SDK HTTP response wrapper and error handling
+
+The method returns `IGetHistoricalCandleDataWithFromDateApiResponse`, not the candle model directly. The wrapper inherits `IApiResponse` and exposes HTTP `StatusCode`, `IsSuccessStatusCode`, `RawContent`, `Headers`, `ReasonPhrase`, `RequestUri`, `Path`, `RequestedAt` and `DownloadedAt`. The success body is deserialized through `Ok()` or `TryOk(...)`.
+
+The endpoint-specific response interface provides typed error accessors for HTTP 400, 405, 422, 423, 429 and 500, using `ApiGatewayErrorResponse`. Do not assume this is the complete set of possible HTTP statuses: other statuses remain inspectable through the base HTTP status and raw content, but do not have typed endpoint-specific accessors in this interface.
+
+The normal SDK method returns its response wrapper for HTTP responses and rethrows exceptions from request/transport processing. The convenience method `GetHistoricalCandleDataWithFromDateOrDefaultAsync(...)` catches every exception and returns null. AMI should use the normal method so transport and unexpected failures are not silently collapsed into null.
+
+Source: [ApiResponse`1.cs at v2.9.0](https://github.com/upstox/upstox-dotnet/blob/v2.9.0/src/UpstoxClient/Client/ApiResponse%601.cs).
+
+### 19.5 Official response schema discrepancy
+
+The official Historical Candle V3 response example shows tuple position 0 as an ISO-8601 timestamp string, such as `2025-01-01T00:00:00+05:30`. However, the response field table labels `data.candle[0]` as `number`. This is an inconsistency in the official documentation. The example and SDK model do not establish a numeric timestamp representation; do not coerce it to a number based on the table alone.
+
+The documented/example tuple positions are:
+
+| Index | Example JSON type | Meaning |
+|---:|---|---|
+| 0 | string | Timestamp |
+| 1 | number | Open |
+| 2 | number | High |
+| 3 | number | Low |
+| 4 | number | Close |
+| 5 | number | Volume |
+| 6 | number | Open interest |
+
+Before canonicalisation, validate HTTP status, provider status, presence/shape of data and candles, tuple length, timestamp parseability and offset, numeric representability, OHLC consistency, non-negative volume/OI where required, and duplicate/out-of-order timestamps. An empty candle array is an empty provider result, not fabricated data. Preserve the raw response body unchanged before mapping.
+
+### 19.6 Historical Candle V3 endpoint-specific error codes
+
+The current official endpoint page lists:
+
+| Provider code | Meaning |
+|---|---|
+| `UDAPI1021` | Instrument key has invalid format |
+| `UDAPI1022` | `to_date` is required |
+| `UDAPI100011` | Invalid/unrecognized instrument key |
+| `UDAPI1015` | Invalid date format or `to_date` earlier than `from_date` |
+| `UDAPI1146` | Invalid unit |
+| `UDAPI1147` | Invalid interval for unit |
+| `UDAPI1148` | Invalid date range for selected interval |
+
+Source: [Historical Candle V3 endpoint documentation](https://upstox.com/developer/api-documentation/v3/get-historical-candle-data/), checked 2026-12-30.
+
+### 19.7 Updated validation status
+
+- Published SDK version and matching source tag: verified as 2.9.0; AMI's final dependency pin remains open.
+- Historical Candle V3 SDK method signature, request path, response wrapper and model property types: verified against v2.9.0.
+- Historical Candle V3 documented date-window constraints, tuple example and endpoint-specific error codes: verified against current official endpoint documentation.
+- Runtime JSON deserialization value types, provider edge cases and actual empty/malformed response behavior: still require integration tests before production implementation.
+
