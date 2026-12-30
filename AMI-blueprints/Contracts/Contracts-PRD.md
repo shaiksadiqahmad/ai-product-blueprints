@@ -213,6 +213,41 @@ It must define, as applicable:
 
 The raw-data reference must give Jobs enough information to locate and read the API-persisted payload from the shared database using its dedicated read-only role and bounded reads. It must not contain provider credentials or require Jobs to call a provider.
 
+**Confirmed provider-operation and batch lifecycle policy (2026-12-30):**
+
+The provider-neutral provider-operation contract must distinguish the overall AMI operation from each provider request batch. One operation may contain multiple batches, and each batch may have multiple traceable attempts.
+
+The approved operation-level states are:
+- `QUEUED`: accepted and waiting to execute.
+- `RUNNING`: work is being executed.
+- `RETRYING`: incomplete or failed work is being retried.
+- `PARTIAL_SUCCESS`: some usable data was obtained, but required data remains incomplete.
+- `SUCCESS`: all required batches completed and passed applicable validation and completeness checks.
+- `FAILED`: the operation cannot be completed and no usable result qualifies as partial success.
+- `CANCEL_REQUESTED`: cancellation was requested and safe stopping is in progress.
+- `CANCELLED`: the operation has stopped following cancellation.
+
+The approved provider-batch states are:
+- `QUEUED`: waiting for provider-call capacity.
+- `RUNNING`: the provider request is executing.
+- `RETRYING`: another attempt for this batch is being made.
+- `PARTIAL_SUCCESS`: the provider returned incomplete data or data that is only partly valid.
+- `SUCCESS`: the batch completed and passed applicable validation.
+- `FAILED`: the batch could not be completed.
+- `CANCELLED`: the batch was stopped before completion.
+
+Lifecycle invariants:
+- An operation is `SUCCESS` only when every required batch succeeds and passes applicable validation/completeness checks.
+- A failed batch does not by itself make the overall operation `FAILED`; it may be retried.
+- If retries are exhausted but usable data exists while required data remains incomplete, the operation is `PARTIAL_SUCCESS`.
+- If no usable data exists and completion is no longer possible, the operation is `FAILED`.
+- Cancellation preserves data already committed and batches already completed.
+- A partial operation that is subsequently recovered may ultimately transition to `SUCCESS`.
+- Individual batch attempts must be traceable. Detailed attempt identity, retry policy, idempotency and exhaustion semantics are specified under C-008 and are not expanded here.
+
+The exact allowed transition graph, cancellation race behaviour, and detailed field-level representation remain open for further contract design; the state names and invariants above are confirmed owner decisions, not a complete transition specification.
+
+
 API persists the original unmodified provider response before publishing a reference for downstream processing. Jobs reads raw payloads and writes only its assigned processing tables.
 
 ### 7.4 Scan and pattern contracts
