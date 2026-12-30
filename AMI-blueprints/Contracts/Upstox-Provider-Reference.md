@@ -757,3 +757,21 @@ Source: [Historical Candle V3 endpoint documentation](https://upstox.com/develop
 - Historical Candle V3 documented date-window constraints, tuple example and endpoint-specific error codes: verified against current official endpoint documentation.
 - Runtime JSON deserialization value types, provider edge cases and actual empty/malformed response behavior: still require integration tests before production implementation.
 
+
+
+### 19.8 AMI handling of provider partial success and incomplete historical operations
+
+**AMI decision confirmed 2026-12-30.** The SDK's `StatusEnum` includes `PartialSuccess`. AMI must not interpret that provider status as completion of the requested historical-data operation.
+
+The following is AMI's handling policy; it is not a claim that Upstox guarantees a particular partial-response shape or identifies every missing candle/range in its response:
+
+1. **Preserve the provider evidence.** The API persists the original, unmodified provider response before processing, including a response whose provider status is `PartialSuccess`. Preserve available provider diagnostics and operation/batch correlation metadata.
+2. **Retain valid records.** Validate the returned candle records individually. Valid records may be retained; malformed or invalid records must be rejected/quarantined and counted as data-quality failures. Do not discard all valid records solely because the provider status is partial.
+3. **Keep the batch incomplete.** Record the provider batch as partial/incomplete, not successful. Record counts for received, accepted and rejected records, along with diagnostics and any identifiable missing range.
+4. **Retry and reconcile.** Retry the missing or uncertain portion when it can be identified reliably. Otherwise retry the affected request range. Retries must be bounded, rate-limit-aware and safe against duplicate ingestion. Reconcile timestamps and duplicates after retrying.
+5. **Require completeness for operation success.** The overall AMI historical-data operation may be marked `SUCCESS` only when all required request batches/ranges have completed and passed the applicable validation/completeness checks.
+6. **Expose unresolved partial completion.** If retries are exhausted and required data remains missing or invalid, mark the overall operation `PARTIAL_SUCCESS`, not `SUCCESS`. Expose the known missing/uncertain ranges, accepted/rejected counts and reasons. If no usable data was obtained and the operation cannot be completed, use the applicable failure state instead.
+
+This policy distinguishes useful partial data from completion of the user's full request: AMI may retain useful valid candles while still reporting that the requested dataset is incomplete. A later recovery/retry may complete the outstanding ranges and transition the operation according to the durable operation-state contract.
+
+The provider-operation contract remains the place to define the exact cross-service status enum, transitions, retry exhaustion policy, progress fields and recovery semantics. This provider reference records the confirmed Upstox integration handling and does not independently redefine those shared contract schemas.
