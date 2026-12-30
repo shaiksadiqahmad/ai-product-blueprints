@@ -241,7 +241,9 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Migration notifications must respect role-based access and avoid exposing secrets, credentials or sensitive connection details. They should identify the migration/attempt and direct recipients to the authorized status, timeline or diagnostics view rather than embedding sensitive diagnostic payloads.
 - Assign notification severity by operational significance: Critical for migration failure or recovery required; Warning for approval required, execution exceeding its expected-duration threshold, or cancellation requested/handled; Information for migration started and successful completion.
 - Severity must be consistent across notification channels and must not replace the underlying durable migration status, timeline or audit record.
-- Notification delivery channels, routing rules, severity, retry/escalation behavior and delivery audit details remain to be defined under O-23.
+- Deliver migration notifications through multiple channels: in-app notifications in the AMI technical administration interface and email for important events, particularly Critical and Warning events. Design the notification contract so additional integrations (for example, Slack or Microsoft Teams) can be added later without changing migration lifecycle semantics.
+- Critical notifications must be sent through an out-of-band channel such as email and must not depend on an operator having AMI open. In-app notifications remain available for authorized users.
+- Notification delivery channels, recipient routing, retry/escalation behavior and delivery audit details remain to be defined under O-23.
 - Exact audit schema, retention period, archival mechanism, export schema and detailed role mapping remain implementation details under O-23.
 
 ## 6. Processing control and run lifecycle
