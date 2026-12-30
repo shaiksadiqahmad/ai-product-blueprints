@@ -243,6 +243,8 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Severity must be consistent across notification channels and must not replace the underlying durable migration status, timeline or audit record.
 - Deliver migration notifications through multiple channels: in-app notifications in the AMI technical administration interface and email for important events, particularly Critical and Warning events. Design the notification contract so additional integrations (for example, Slack or Microsoft Teams) can be added later without changing migration lifecycle semantics.
 - Critical notifications must be sent through an out-of-band channel such as email and must not depend on an operator having AMI open. In-app notifications remain available for authorized users.
+- Critical migration notifications require acknowledgement by an authorized operator. Warning notifications support acknowledgement but do not require it; Information notifications do not require acknowledgement.
+- Record the acknowledging operator identity and acknowledgement timestamp as an auditable notification event. Acknowledgement confirms receipt only; it does not resolve, close or change the underlying migration failure, recovery requirement or migration status.
 - Notification delivery channels, recipient routing, retry/escalation behavior and delivery audit details remain to be defined under O-23.
 - Exact audit schema, retention period, archival mechanism, export schema and detailed role mapping remain implementation details under O-23.
 
