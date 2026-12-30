@@ -628,6 +628,17 @@ Exact Jobs service authentication mechanism, token rotation, local network expos
 - Exact user-visible status vocabulary, ETA method/confidence, administrator roles, sensitive-field redaction, filtering and pagination remain open under O-31.
 
 
+### User task cancellation
+
+- Users may immediately cancel their own tasks while those tasks are still queued and have not begun execution.
+- For a task that is already running, the user may request cancellation. API validates ownership/authorization, records the durable cancellation request and communicates it to Jobs through the established workflow/task contract.
+- Running-task cancellation is cooperative, not an immediate worker/process kill. Jobs stops at the next appropriate safe checkpoint or other explicitly defined safe boundary.
+- Preserve all successfully completed and durably committed work. Do not roll back completed work merely because the remaining task was cancelled.
+- Record the cancellation request, actor, timestamps, final outcome and any remaining/recoverable work in durable task/workflow history. The final status must distinguish cancellation requested from cancellation completed.
+- Authorized administrators retain an override for operational intervention, subject to audit and the same data-integrity safeguards.
+- Cancellation permissions are separate from queue visibility; users may cancel only their own tasks. Exact status transitions, safe checkpoint boundaries, administrator role mapping and override behavior remain open under O-32.
+
+
 ## 13. API surface — resource families to specify
 
 This consolidation baseline identifies resource families, not a finalized OpenAPI document or frozen route naming.
