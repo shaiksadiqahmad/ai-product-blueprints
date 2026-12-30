@@ -213,6 +213,16 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Maintain an auditable record for each initiation and cancellation action, including the actor/identity, timestamp, migration version and checksum, action, authorization context and final execution/cancellation outcome.
 - Exact role mapping, credential mechanism and audit schema remain implementation details under O-23.
 
+
+### 5.8 Migration dry-run and preflight validation
+
+- Provide a dry-run/preflight capability for migrations wherever the migration framework and database operation support meaningful non-mutating validation.
+- Before execution, report affected database objects (including tables and columns where applicable), unmet prerequisites, relevant API/Jobs/schema compatibility risks, potential data-loss or irreversible-change risks, and expected operational impact/duration where these can be reasonably estimated.
+- Destructive or otherwise high-risk migrations require particularly thorough impact reporting as an input to the explicit approval process in Section 5.4.
+- A dry run must not modify production schema or data. It must not be represented as proof that execution is guaranteed to succeed; runtime conditions, locks, data changes and environmental differences may still affect the actual migration.
+- Where a meaningful dry run is not technically possible, report that limitation and require the applicable pre-deployment checks and approvals rather than silently treating the migration as validated.
+- Exact report schema, checks and framework-specific capabilities remain implementation details under O-23.
+
 ## 6. Processing control and run lifecycle
 
 The API provides control-plane contracts for:
