@@ -618,6 +618,16 @@ Exact Jobs service authentication mechanism, token rotation, local network expos
 - Exact priority classes, aging/starvation prevention, fairness algorithm, resource estimates, preemption rules, reserved capacity and maintenance windows remain open under O-30.
 
 
+### Jobs queue visibility and operational transparency
+
+- Users may view their own queued and active Jobs tasks, including current state and meaningful status details, without access to other users' task identities, requests or results.
+- User-facing queue information should include task type/category, lifecycle status, submission time and priority category where appropriate.
+- Provide estimated waiting time only when a defensible estimate is available; label it clearly as an estimate, expose uncertainty where useful and never present it as a guarantee. Omit the estimate when the system cannot calculate it reliably.
+- Authorized administrators may access a broader system-level queue and capacity view to diagnose backlog, worker availability, resource pressure, failures and scheduling bottlenecks, subject to role-based access and audit.
+- Queue visibility is informational: it does not grant permission to reprioritize, cancel, inspect payloads or access another user's work. Those actions require separate authorization.
+- Exact user-visible status vocabulary, ETA method/confidence, administrator roles, sensitive-field redaction, filtering and pagination remain open under O-31.
+
+
 ## 13. API surface — resource families to specify
 
 This consolidation baseline identifies resource families, not a finalized OpenAPI document or frozen route naming.
