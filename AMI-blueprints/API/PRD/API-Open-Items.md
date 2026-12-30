@@ -165,6 +165,12 @@ These are already decided:
 
 ### O-35 — Security audit integrity, archival and retention
 
+- Define a severity taxonomy for audit events (for example, critical security, important administrative/policy and routine operational) and map event types to severity, retention and alerting requirements.
+- Specify delivery guarantees by severity: critical security events require immediate durable recording and prompt alerting; important administrative/policy events require reliable durable recording; routine operational events may use asynchronous delivery and safe buffering. Do not silently discard any category.
+- Define which events require synchronous durable acknowledgement before a privileged operation may be treated as successful, and which may be durably staged for asynchronous delivery; align this with the risk-based outage/fail-safe rules.
+- Define alert destinations, thresholds, deduplication, escalation and response expectations for critical security events, without allowing alert delivery failure to erase or downgrade the underlying audit record.
+- Define ordering/sequence guarantees and acceptable delivery latency by severity, plus tests proving that load shedding or backpressure never silently drops security or administrative audit events.
+
 - Define risk-based behavior when the dedicated audit destination is unavailable: classify operations into those that must fail closed (especially security-critical and privileged actions) and ordinary operations that may continue only with durable audit buffering/staging.
 - Define bounded buffer/staging capacity, backpressure and exhaustion behavior; alerting thresholds; and the exact point at which operations must be blocked rather than risk losing audit evidence.
 - Define reliable replay after recovery, including ordering/sequence handling, deduplication, gap detection/reconciliation and verification that all buffered events reached durable audit storage. Never silently discard events.
