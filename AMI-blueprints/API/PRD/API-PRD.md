@@ -307,6 +307,20 @@ Chart candle responses must provide complete provenance and explicitly represent
 
 The exact response envelope, gap representation, quality/freshness enums and partial-data status semantics remain to be specified under O-21.
 
+
+### 8.7 User-controlled retrieval of missing chart data
+
+When a chart request identifies missing or unavailable candle ranges:
+- API returns the available genuine candles and the missing-range information using the transparent response contract in Section 8.6.
+- A chart read must not automatically initiate provider fetching, ingestion or backfill.
+- The frontend may present an explicit user action to fetch the identified missing historical data.
+- Only after the user explicitly requests that action may API create a durable provider operation for the requested missing range, subject to authorization, provider limits and the established provider-operation lifecycle.
+- API returns a stable operation ID and exposes operation status/progress through the normal durable operation resource.
+- The frontend may track the operation and refresh/re-query the chart when the operation reports that data is available.
+- If the user does not request backfill, the chart remains clearly marked as incomplete; missing data must not be concealed or fabricated.
+
+This is user-controlled backfill, not automatic repair on chart reads. Exact request parameters, authorization rules, duplicate/coalescing behavior and UI refresh semantics remain to be specified under O-22.
+
 ## 9. Technical definition governance and reproducibility
 
 API contracts must support:
