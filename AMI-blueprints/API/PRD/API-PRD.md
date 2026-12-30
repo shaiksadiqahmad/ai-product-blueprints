@@ -597,6 +597,8 @@ Security audit records must be append-only and tamper-evident, and must be store
 
 If the dedicated audit-storage destination is unavailable, apply risk-based fail-safe behavior. Block security-critical and privileged operations when their required audit evidence cannot be durably preserved. Suitable ordinary operations may continue only when audit events are safely captured in bounded, durable temporary buffering/staging; alert the technical team and replay events after recovery. Detect and reconcile missing, duplicate or out-of-order events, and never silently discard audit records. Define operation classifications, buffer capacity/exhaustion behavior, recovery/replay guarantees and fail-safe rules under O-35.
 
+Classify audit events by severity and required delivery guarantee. Critical security events (such as authentication/authorization failures, suspected compromise and high-risk privileged actions) require immediate durable recording and prompt alerting. Important administrative and policy-change events require reliable durable recording. Routine operational events may use asynchronous delivery and buffering where safe. No event category may be silently discarded; severity must not weaken append-only, integrity, access-control, retention or outage safeguards. Define event taxonomy, synchronous-versus-asynchronous acknowledgement, alert thresholds and ordering requirements under O-35.
+
 ### API rate limits, quotas and resource protection
 
 - Apply rate limits by API operation/endpoint category and authenticated user or account, with system-wide capacity controls as an additional safeguard.
