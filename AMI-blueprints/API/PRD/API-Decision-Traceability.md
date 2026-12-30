@@ -86,3 +86,4 @@ This matrix maps confirmed decisions to the canonical API PRD. It is a concise i
 
 | Difference 12 — Backtesting | B — Include historical pattern analysis plus hypothetical entry/exit testing. Users can define entry, stop-loss and target conditions and inspect historical outcomes. No real trade execution; full portfolio simulation and detailed execution-cost modelling are deferred. | 2, 8.5, 13 |
 | Difference 13 — Backtesting stock selection | Both — Support direct selection of any stock or selected group, and backtesting all or selected stocks from AMI pattern-scan results. A prior scan is not required. | 8.5, 13 |
+| Difference 14 — Inherited scan settings for backtesting | A — Prepopulate a scan-originated backtest with relevant scan settings (including pattern definition and timeframe), but allow the user to review and change them before execution. | 8.5, 13 |
