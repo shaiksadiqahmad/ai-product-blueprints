@@ -177,6 +177,14 @@ These are already decided:
 - Define which audit events must be synchronously confirmed before an operation is considered successful, and which may be durably staged for asynchronous delivery; document the risk-based rationale and test failure scenarios.
 
 - Define the audit event schema and coverage for authentication/authorization decisions, privileged operations, policy changes, administrative/recovery actions, denied attempts, audit access and exports.
+- Define an explicit allowlist/schema for audit fields and a denylist of prohibited sensitive values; passwords, API keys, access/refresh tokens, private keys and authentication secrets must never be persisted in audit records.
+- Avoid full request/response bodies and raw payloads by default. Where an exceptional diagnostic need is approved, define the minimum fields, purpose, owner, expiry and reliable pre-persistence redaction; never use a post-storage cleanup process as the primary safeguard.
+- Define field-level redaction/tokenization rules for personal, financial, credential and other sensitive data, including nested objects, headers, query parameters, exception messages and third-party provider responses.
+- Record structured investigative context (actor/service identity, action, target/resource, outcome, timestamp, correlation ID and relevant non-sensitive metadata); for permission/policy changes preserve the changed scope and values only where safe, otherwise record a safe summary or protected reference.
+- Apply the same redaction and least-privilege controls to audit search results, exports, archives, backups and diagnostic copies; ensure search/export permissions cannot reveal fields hidden in the primary interface.
+- Add automated tests with synthetic secrets and representative payloads to verify that prohibited values cannot enter audit storage through success, failure, exception, retry or debugging paths; alert on suspected secret leakage and define safe incident response.
+- Define any exception approval process and prohibit exceptions for passwords, private keys, authentication tokens and equivalent secrets.
+
 - Ensure audit events are append-only; application/service roles and routine administrators must not have silent update/delete capabilities.
 - Define tamper-evidence and integrity verification (for example, cryptographic chaining, signed checkpoints or equivalent), including verification frequency, alerting and incident response when integrity checks fail.
 - Protect integrity keys/checkpoints and audit storage separately from ordinary application/database administration; define least-privilege access and separation of duties.
