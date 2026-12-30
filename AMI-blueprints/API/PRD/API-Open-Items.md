@@ -137,42 +137,9 @@ These are already decided:
 - Define behavior when pause/resume races with completion, cancellation, retry, worker reassignment, lease expiry or another control request.
 - Specify how verified checkpoints, committed work, progress, attempt history and idempotency are preserved; ensure a resumed task processes only eligible unfinished work.
 - Define scheduler admission behavior on resume, including priority/fairness, quotas, concurrency and resource capacity; do not promise immediate resumption.
-- Define behavior during API, database or Redis/Celery outages and the audit fields for requests, decisions, actors and outcomes.### O-33 — User task pause and resume contract
-
-- Define which task types support pause/resume and the safe checkpoint boundaries for each; tasks that cannot safely pause must return a clear unsupported/not-safe outcome.
-- Define authorization for users pausing/resuming their own tasks and any separately controlled administrator intervention.
-- Specify durable lifecycle states and transitions for pause requested, pausing, paused, resume requested, queued/rescheduling, running, and terminal outcomes.
-- Define behavior when pause/resume races with completion, cancellation, retry, worker reassignment, lease expiry or another control request.
-- Specify how verified checkpoints, committed work, progress, attempt history and idempotency are preserved; ensure a resumed task processes only eligible unfinished work.
-- Define scheduler admission behavior on resume, including priority/fairness, quotas, concurrency and resource capacity; do not promise immediate resumption.
 - Define behavior during API, database or Redis/Celery outages and the audit fields for requests, decisions, actors and outcomes.
-- Define user resume requests for system-paused tasks, including authorization, request outcomes (accepted, deferred, rejected), explanatory reasons and status visibility. Users cannot force execution; specify scheduler admission decisions against capacity, safety, priority, fairness, quotas and concurrency, while preserving checkpoint/recovery safeguards.### O-33 — User task pause and resume contract
-
-- Define which task types support pause/resume and the safe checkpoint boundaries for each; tasks that cannot safely pause must return a clear unsupported/not-safe outcome.
-- Define authorization for users pausing/resuming their own tasks and any separately controlled administrator intervention.
-- Specify durable lifecycle states and transitions for pause requested, pausing, paused, resume requested, queued/rescheduling, running, and terminal outcomes.
-- Define behavior when pause/resume races with completion, cancellation, retry, worker reassignment, lease expiry or another control request.
-- Specify how verified checkpoints, committed work, progress, attempt history and idempotency are preserved; ensure a resumed task processes only eligible unfinished work.
-- Define scheduler admission behavior on resume, including priority/fairness, quotas, concurrency and resource capacity; do not promise immediate resumption.
-- Define behavior during API, database or Redis/Celery outages and the audit fields for requests, decisions, actors and outcomes.### O-33 — User task pause and resume contract
-
-- Define which task types support pause/resume and the safe checkpoint boundaries for each; tasks that cannot safely pause must return a clear unsupported/not-safe outcome.
-- Define authorization for users pausing/resuming their own tasks and any separately controlled administrator intervention.
-- Specify durable lifecycle states and transitions for pause requested, pausing, paused, resume requested, queued/rescheduling, running, and terminal outcomes.
-- Define behavior when pause/resume races with completion, cancellation, retry, worker reassignment, lease expiry or another control request.
-- Specify how verified checkpoints, committed work, progress, attempt history and idempotency are preserved; ensure a resumed task processes only eligible unfinished work.
-- Define scheduler admission behavior on resume, including priority/fairness, quotas, concurrency and resource capacity; do not promise immediate resumption.
-- Define behavior during API, database or Redis/Celery outages and the audit fields for requests, decisions, actors and outcomes.
-- Define user resume requests for system-paused tasks, including authorization, request outcomes (accepted, deferred, rejected), explanatory reasons and status visibility. Users cannot force execution; specify scheduler admission decisions against capacity, safety, priority, fairness, quotas and concurrency, while preserving checkpoint/recovery safeguards.
-- Define notifications for material pause/resume transitions: task paused, resume request accepted/deferred/rejected, and actual execution resumed. Specify configurable user preferences, sensible defaults, supported channels, deduplication/rate-limiting to avoid notification fatigue, delivery/retry behavior and audit/status-history linkage.
-### O-33 — User task pause and resume contract
-
-- Define which task types support pause/resume and the safe checkpoint boundaries for each; tasks that cannot safely pause must return a clear unsupported/not-safe outcome.
-- Define authorization for users pausing/resuming their own tasks and any separately controlled administrator intervention.
-- Specify durable lifecycle states and transitions for pause requested, pausing, paused, resume requested, queued/rescheduling, running, and terminal outcomes.
-- Define behavior when pause/resume races with completion, cancellation, retry, worker reassignment, lease expiry or another control request.
-- Specify how verified checkpoints, committed work, progress, attempt history and idempotency are preserved; ensure a resumed task processes only eligible unfinished work.
-- Define scheduler admission behavior on resume, including priority/fairness, quotas, concurrency and resource capacity; do not promise immediate resumption.
-- Define behavior during API, database or Redis/Celery outages and the audit fields for requests, decisions, actors and outcomes.
-
-- Define the user-visible pause explanation fields: reason/category, initiator type and identity where appropriate, timestamp, and the condition/action required before resumption. Distinguish user-requested pauses from system-imposed capacity/safety pauses and define how changing conditions update the displayed explanation.
+- Define user resume requests for system-paused tasks, including authorization, request outcomes (accepted, deferred, rejected), explanatory reasons and status visibility. Users cannot force execution.
+- Define user-visible pause explanations: reason/category, initiator type and identity where appropriate, timestamp, and the condition/action required before resumption. Distinguish user-requested pauses from system-imposed capacity/safety pauses.
+- Define notifications for material pause/resume transitions: task paused, resume request accepted/deferred/rejected, and actual execution resumed. Specify configurable preferences, sensible defaults, supported channels, deduplication/rate-limiting, delivery/retry behavior and audit/status-history linkage.
+- Define supported automatic resume conditions, including user-defined conditions (for example, sufficient capacity becoming available) and scheduler-managed automatic resumption. Specify condition evaluation, precedence, eligibility, how users enable/disable conditions, what happens when conditions are met but admission is unavailable, and how actual resumption is communicated.
+- Ensure automatic resumption remains subject to authorization, safe-checkpoint validation, scheduler admission, priority/fairness, quotas, concurrency and resource policies; it must not force execution or bypass controls.
