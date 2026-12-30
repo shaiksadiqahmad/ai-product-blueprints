@@ -165,6 +165,9 @@ These are already decided:
 
 ### O-35 — Security audit integrity, archival and retention
 
+- Define the clock-synchronization standard and operational monitoring for API, Jobs, audit storage and other event-producing components; store audit timestamps in UTC and specify timestamp precision and handling of clock drift, unsynchronized clocks and time corrections.
+- Define correlation/trace identifiers and per-source sequence or causal-order metadata for reconstructing related events across services and asynchronous delivery. Specify ordering guarantees and limitations; timestamps alone must not be treated as definitive cross-service ordering evidence.
+- Test clock skew, delayed/reordered delivery, duplicate events, service restarts and clock corrections to ensure investigators can reconstruct event relationships and identify uncertainty.
 - Define a severity taxonomy for audit events (for example, critical security, important administrative/policy and routine operational) and map event types to severity, retention and alerting requirements.
 - Specify delivery guarantees by severity: critical security events require immediate durable recording and prompt alerting; important administrative/policy events require reliable durable recording; routine operational events may use asynchronous delivery and safe buffering. Do not silently discard any category.
 - Define which events require synchronous durable acknowledgement before a privileged operation may be treated as successful, and which may be durably staged for asynchronous delivery; align this with the risk-based outage/fail-safe rules.
