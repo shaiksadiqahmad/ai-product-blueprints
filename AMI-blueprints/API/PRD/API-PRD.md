@@ -704,6 +704,15 @@ This consolidation baseline identifies resource families, not a finalized OpenAP
 | Capabilities | Report availability, maturity and lifecycle metadata |
 | Health/diagnostics | Read service health and operational diagnostics with appropriate authorization |
 
+### 13.1 API versioning and compatibility
+
+- Establish explicit public API versioning from the first release, using a versioned route namespace (for example, `/api/v1/`).
+- Preserve backward compatibility within a published major API version. Additive, non-breaking changes may be introduced within that version when existing clients continue to work.
+- Introduce a new API version for breaking changes to routes, request/response semantics, required fields, or other externally observable contracts.
+- Maintain supported older versions during a controlled deprecation period. Communicate the affected version, replacement path, migration guidance and retirement date before removal.
+- Do not silently change the meaning or shape of an existing version's contract. Document supported versions and lifecycle status in the API contract/OpenAPI documentation.
+- Exact version-support windows, deprecation notice periods and retirement criteria remain release-governance details to define under O-08.
+
 Route names, methods, schemas, pagination, status codes and versioning must be defined in the API OpenAPI/Contracts work; do not infer them from this table.
 
 ## 14. Non-functional requirements
