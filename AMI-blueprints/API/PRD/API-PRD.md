@@ -556,6 +556,17 @@ The API is the trust boundary for frontend and provider operations. Requirements
 
 Exact Jobs service authentication mechanism, token rotation, local network exposure and detailed error taxonomy remain open.
 
+### API rate limits, quotas and resource protection
+
+- Apply rate limits by API operation/endpoint category and authenticated user or account, with system-wide capacity controls as an additional safeguard.
+- Set workload-specific limits: ordinary reads, resource-intensive scans/analysis, historical-data backfills/provider operations, and privileged administrative operations must not all share one undifferentiated limit.
+- Apply concurrency limits to expensive operations so one user/account cannot monopolize shared API, provider or Jobs capacity.
+- Enforce limits at the API boundary for frontend-facing and authorized internal requests, with explicit scoped policies for service identities.
+- Return clear structured rate-limit or capacity responses, with retry guidance where meaningful; do not silently drop or misrepresent accepted durable asynchronous operations.
+- Capacity-aware admission may temporarily tighten when shared resources are under pressure.
+- Exact thresholds, time windows, quota dimensions, endpoint classification, concurrency scopes, fairness rules, service-account policies and response/retry contract remain open under O-24.
+
+
 ## 13. API surface — resource families to specify
 
 This consolidation baseline identifies resource families, not a finalized OpenAPI document or frozen route naming.
