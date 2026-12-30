@@ -46,6 +46,8 @@
 
 | O-25 | API outage resilience and API–Jobs reconciliation | Define API outage detection/thresholds; which accepted workflow stages may safely continue; durable instruction and checkpoint requirements; authorization snapshot validity/expiry and cancellation propagation while API is unavailable; rules for admitting additional work during outages; pause conditions; reconnect/reconciliation protocol and source-of-truth conflict handling; idempotent task recovery and user-visible degraded/recovery states | Allows resilient processing without allowing Jobs to bypass API-owned authorization and workflow control |
 
+| O-26 | Jobs resilience and recovery during database outages | Define database-health detection and failure thresholds; safe-stop boundaries for each processing stage; transaction/batch commit semantics; checkpoint durability and consistency validation; treatment of in-memory/uncommitted work; idempotent retry/recompute scope; recovery status transitions and operator intervention when durable state is inconsistent; readiness checks before resuming | Prevents false completion, data corruption and duplicate effects when PostgreSQL becomes unavailable |
+
 ## 3. Explicitly deferred / backlog
 
 | Item | Status | Notes |
