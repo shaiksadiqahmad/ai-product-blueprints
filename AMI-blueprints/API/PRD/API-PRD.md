@@ -239,6 +239,8 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 - Timeline entries must be traceable to the immutable migration-attempt record and preserve event timestamps and ordering. Do not rewrite earlier events when an attempt is retried or recovered; append subsequent events to the appropriate attempt or linked recovery record.
 - Provide operational notifications to authorized AMI technical owners and deployment operators for significant migration events: migration started; approval required; failure; execution exceeding its configured expected-duration threshold; cancellation; recovery required; and successful completion.
 - Migration notifications must respect role-based access and avoid exposing secrets, credentials or sensitive connection details. They should identify the migration/attempt and direct recipients to the authorized status, timeline or diagnostics view rather than embedding sensitive diagnostic payloads.
+- Assign notification severity by operational significance: Critical for migration failure or recovery required; Warning for approval required, execution exceeding its expected-duration threshold, or cancellation requested/handled; Information for migration started and successful completion.
+- Severity must be consistent across notification channels and must not replace the underlying durable migration status, timeline or audit record.
 - Notification delivery channels, routing rules, severity, retry/escalation behavior and delivery audit details remain to be defined under O-23.
 - Exact audit schema, retention period, archival mechanism, export schema and detailed role mapping remain implementation details under O-23.
 
