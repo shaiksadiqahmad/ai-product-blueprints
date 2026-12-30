@@ -644,6 +644,16 @@ Exact Jobs service authentication mechanism, token rotation, local network expos
 - Cancellation permissions are separate from queue visibility; users may cancel only their own tasks. Exact status transitions, safe checkpoint boundaries, administrator role mapping and override behavior remain open under O-32.
 
 
+### User-requested task pause and resume
+
+- Users may request pause and resume for their own eligible tasks.
+- Pause and resume are cooperative requests handled by Jobs at task-type-specific safe checkpoints; they are not immediate process termination or forced interruption.
+- A pause must preserve completed, durably committed work and record a verified checkpoint before the task enters a paused state. If a task cannot safely pause, report that outcome clearly rather than claiming it is paused.
+- Resumption is subject to scheduler admission, priority/fairness policy, quotas, concurrency limits and current resource capacity. A resume request is not a guarantee of immediate execution.
+- Preserve task identity, attempt history, progress and checkpoint state across pause/resume. Resume only unfinished eligible work and retain existing idempotency, lease/fencing and workflow-authorization safeguards.
+- Define permissions, lifecycle transitions, safe checkpoints by task type, races with completion/cancellation/retry, outage behavior and audit fields under O-33.
+
+
 ## 13. API surface — resource families to specify
 
 This consolidation baseline identifies resource families, not a finalized OpenAPI document or frozen route naming.
