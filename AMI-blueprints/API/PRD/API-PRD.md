@@ -606,6 +606,18 @@ Exact Jobs service authentication mechanism, token rotation, local network expos
 - Exact outage thresholds, stop boundaries, task acknowledgement/publication semantics, work-unit granularity, lease/fencing implementation, reconciliation transitions and operator recovery controls remain open under O-25 through O-29.
 
 
+### Jobs scheduling, priority and fairness
+
+- Schedule competing Jobs tasks using priority classes together with fair, resource-aware admission and execution; simple first-come-first-served ordering is insufficient.
+- Urgent recovery and integrity-preserving work receives precedence according to explicit policy.
+- Interactive user-requested work, including bounded scans, should receive responsive service without allowing one user/account to monopolize workers or shared resources.
+- Large historical backfills and background processing must receive a fair share of capacity and must not starve indefinitely behind interactive work.
+- Maintenance work runs within defined operational windows or resource budgets unless explicitly elevated for safety/recovery.
+- Scheduling decisions must consider task cost, available worker/CPU/memory/database/provider capacity, per-user/account quotas and concurrency limits.
+- Priorities must not bypass authorization, resource ceilings, task ownership/leases, or durable workflow state. Priority changes and overrides must be auditable.
+- Exact priority classes, aging/starvation prevention, fairness algorithm, resource estimates, preemption rules, reserved capacity and maintenance windows remain open under O-30.
+
+
 ## 13. API surface — resource families to specify
 
 This consolidation baseline identifies resource families, not a finalized OpenAPI document or frozen route naming.
