@@ -280,7 +280,7 @@ The precise compatibility matrix, deployment order, data-migration strategy and 
 
 - Group related migration notifications under a common incident or migration-problem reference so operators can understand the broader issue and its recurrence history.
 - Preserve every notification occurrence as a separate record with its own identity, severity, status, acknowledgement, reminder/escalation lifecycle, resolution and immutable audit history.
-- Show an aggregate group status derived from its member notifications, while retaining each notification's individual status and history.
+- Show an aggregate group status derived from its member notifications, while retaining each notification's individual status and history. Use clear priority rules: outstanding Critical notifications take precedence over resolved members, with unacknowledged Critical notifications receiving the highest attention; the group summary must not hide individual statuses.
 - Resolving or closing one notification must not automatically acknowledge, resolve, close or otherwise change any other notification in the group.
 - Define grouping keys, group lifecycle/status calculation, membership changes and group-level UI/API representation under O-23.
 - Group-level actions are not supported: acknowledgement, resolution and closure must be performed on each notification independently. The group is for visibility and organization only; no action on one member may change another member's state.
