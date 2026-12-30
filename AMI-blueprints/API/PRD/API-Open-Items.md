@@ -44,6 +44,8 @@
 
 | O-24 | API rate limits, quotas and capacity protection | Define endpoint/operation categories and per-category thresholds/time windows; user/account quota dimensions; system-wide capacity/admission controls; concurrency limits for expensive scans, backfills and other resource-intensive work; fairness across users; service-identity policies; structured rate-limit/capacity responses and retry guidance; behavior when capacity tightens; ensure accepted durable async operations are not silently dropped or misrepresented | Protects shared API/provider/Jobs resources and prevents one user from monopolizing capacity |
 
+| O-25 | API outage resilience and API–Jobs reconciliation | Define API outage detection/thresholds; which accepted workflow stages may safely continue; durable instruction and checkpoint requirements; authorization snapshot validity/expiry and cancellation propagation while API is unavailable; rules for admitting additional work during outages; pause conditions; reconnect/reconciliation protocol and source-of-truth conflict handling; idempotent task recovery and user-visible degraded/recovery states | Allows resilient processing without allowing Jobs to bypass API-owned authorization and workflow control |
+
 ## 3. Explicitly deferred / backlog
 
 | Item | Status | Notes |
