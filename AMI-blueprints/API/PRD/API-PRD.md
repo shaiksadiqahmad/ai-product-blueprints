@@ -528,6 +528,13 @@ Arbitrary user code execution does not belong in API request handling. Isolated 
 - REST is the durable source of truth for run status, history and progress snapshots.
 - WebSocket/SSE may notify clients of progress while connected.
 - Disconnecting a client must not stop work.
+- Temporary API unavailability must not automatically terminate already accepted Jobs work. Jobs may continue authorized in-flight work using durable instructions, persisted state and safe checkpoints.
+- Jobs must not invent new user intent or bypass API authorization while the API is unavailable. Starting additional work during an outage is limited to explicitly pre-authorized, durable workflow instructions and predefined admission rules; otherwise new work waits for API recovery.
+- Jobs must persist progress, stage outcomes and checkpoints in its assigned durable records, and safely retry/reconcile task delivery without duplicating effects.
+- When API connectivity returns, Jobs and API reconcile workflow/run state from durable records. API remains authoritative for user-facing workflow control, authorization, cancellation and lifecycle policy; reconciliation must not silently overwrite conflicting state.
+- If a safe continuation or reconciliation cannot be established, Jobs must pause the affected work and expose a recoverable failure/reconciliation state rather than proceed on assumptions.
+- Exact outage-detection thresholds, permitted continuation boundaries, authorization snapshot/expiry rules, reconciliation protocol and conflict handling remain open under O-25.
+
 - On reconnect, clients reconcile with REST before resuming notifications.
 - Progress records need stable run/cycle/task identifiers, sequence/version, timestamps and correlation IDs.
 - Structured logs, traces and metrics follow the confirmed OpenTelemetry-style direction.
