@@ -154,7 +154,28 @@ These are already decided:
 - Define secure local Windows/Docker development bootstrap and production/cloud identity integration without weakening the production security baseline.
 - Define service-network exposure, TLS requirements, secret storage/injection, audit fields and failure behavior when credentials expire, rotate or are revoked.
 
-- Define the authorization policy model/format and the central source of truth; policies must be version-controlled and attributable to an owner.\n- Define authorized policy editors, required review/approval levels, separation of duties where appropriate, validation/testing gates and emergency-change controls.\n- Define policy version history and immutable audit records for creation, review, approval, activation, modification, rollback and retirement, including actor, timestamp, rationale and affected scope.\n- Define safe policy distribution/activation across API instances, propagation guarantees, consistency expectations, cache/refresh and maximum stale-policy behavior.\n- Define rollback to a previously approved policy version and safe handling of partially completed or failed rollouts.\n- Define policy availability and evaluation failure behavior; protected operations must fail closed, with operational diagnostics/alerts and a controlled recovery path.\n- Ensure centrally managed policy changes cannot override code-enforced security invariants, including distinct service identities, certificate validation, default-deny and protected credential/administrative boundaries.\n- Define emergency policy changes, expiry/review of emergency grants, periodic access reviews and automated tests for privilege escalation/regression.\n\n### O-33 — User task pause and resume contract
+- Define the authorization policy model/format and the central source of truth; policies must be version-controlled and attributable to an owner.
+- Define authorized policy editors, required review/approval levels, separation of duties where appropriate, validation/testing gates and emergency-change controls.
+- Define policy version history and immutable audit records for creation, review, approval, activation, modification, rollback and retirement, including actor, timestamp, rationale and affected scope.
+- Define safe policy distribution/activation across API instances, propagation guarantees, consistency expectations, cache/refresh and maximum stale-policy behavior.
+- Define rollback to a previously approved policy version and safe handling of partially completed or failed rollouts.
+- Define policy availability and evaluation failure behavior; protected operations must fail closed, with operational diagnostics/alerts and a controlled recovery path.
+- Ensure centrally managed policy changes cannot override code-enforced security invariants, including distinct service identities, certificate validation, default-deny and protected credential/administrative boundaries.
+- Define emergency policy changes, expiry/review of emergency grants, periodic access reviews and automated tests for privilege escalation/regression.
+
+### O-35 — Security audit integrity, archival and retention
+
+- Define the audit event schema and coverage for authentication/authorization decisions, privileged operations, policy changes, administrative/recovery actions, denied attempts, audit access and exports.
+- Ensure audit events are append-only; application/service roles and routine administrators must not have silent update/delete capabilities.
+- Define tamper-evidence and integrity verification (for example, cryptographic chaining, signed checkpoints or equivalent), including verification frequency, alerting and incident response when integrity checks fail.
+- Protect integrity keys/checkpoints and audit storage separately from ordinary application/database administration; define least-privilege access and separation of duties.
+- Define secure archival and independent backup/replication, retrieval and verification of archived records, and continuity during service/storage outages.
+- Define retention periods by audit category, legal/compliance constraints and authorized disposition/deletion procedures. Append-only during the retention period must not be interpreted as indefinite retention.
+- Record and authorize audit searches, reads, exports and any approved disposition; protect those meta-audit records as well.
+- Define monitoring, alerts and investigation procedures for suspected tampering, missing events, integrity-check failures or unauthorized access.
+- Test that ordinary application/service identities and routine administrators cannot silently alter or erase audit history.
+
+### O-33 — User task pause and resume contract
 
 - Define which task types support pause/resume and the safe checkpoint boundaries for each; tasks that cannot safely pause must return a clear unsupported/not-safe outcome.
 - Define authorization for users pausing/resuming their own tasks and any separately controlled administrator intervention.
