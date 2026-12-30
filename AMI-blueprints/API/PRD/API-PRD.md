@@ -596,6 +596,16 @@ Exact Jobs service authentication mechanism, token rotation, local network expos
 - Exact thresholds, time windows, quota dimensions, endpoint classification, concurrency scopes, fairness rules, service-account policies and response/retry contract remain open under O-24.
 
 
+### Jobs resilience, task recovery and worker ownership
+
+- **API outage:** Jobs may continue already accepted work only from durable instructions and checkpoints, within previously authorized scope and predefined admission rules. It must not invent user intent or bypass API-owned authorization. On API recovery, API and Jobs reconcile workflow state from durable records; unsafe continuation or unresolved conflicts pause for recovery.
+- **Database outage:** Database-dependent work stops at a safe boundary when PostgreSQL is unavailable. The last successfully committed checkpoint is the recovery point. Work is not complete until required outputs and state are durably committed. After recovery, validate consistency and safely retry or recompute uncommitted work idempotently; pause if safe recovery cannot be established.
+- **Redis/Celery outage:** Durable database-backed task/workflow records remain authoritative. After broker recovery, reconcile pending, delivered, acknowledged and unfinished work against database state, then republish eligible work using stable task identities and deduplication. Delivery or acknowledgement alone does not prove completion.
+- **Worker crash:** Resume from the last verified checkpoint and reconcile commit/result state at independently recoverable work-unit granularity (for example, instrument and date/time range). Preserve committed units and retry only unfinished or uncommitted units.
+- **Duplicate task delivery / concurrent workers:** Enforce exclusive task ownership using time-limited leases, heartbeat renewal and fencing tokens. A replacement worker may take over after lease expiry, but a worker that has lost ownership must be prevented from committing writes. All work-unit writes must remain idempotent.
+- Exact outage thresholds, stop boundaries, task acknowledgement/publication semantics, work-unit granularity, lease/fencing implementation, reconciliation transitions and operator recovery controls remain open under O-25 through O-29.
+
+
 ## 13. API surface — resource families to specify
 
 This consolidation baseline identifies resource families, not a finalized OpenAPI document or frozen route naming.
