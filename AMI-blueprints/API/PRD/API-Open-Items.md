@@ -135,6 +135,10 @@ These are already decided:
 - Define certificate authority/trust distribution, service identity naming and validation, issuance/bootstrap, expiry, automated rotation, revocation and emergency compromise handling.
 - Ensure local Windows/Docker development can bootstrap and trust development certificates safely while production uses managed, securely provisioned identities/certificates.
 - Define certificate failure behavior (expired, unknown, revoked or mismatched identity), renewal overlap and safe rollout procedures; fail closed rather than silently falling back to plaintext or unauthenticated transport.
+- On an expired, revoked, untrusted or identity-mismatched certificate, reject the connection and fail closed; do not process the affected request.
+- Log certificate validation failures with service identity, failure category, timestamp and correlation context without exposing private key material; alert the technical team through the configured operational channel.
+- Define a controlled, authorized and auditable certificate renewal/recovery workflow, including safe rollout and verification before traffic resumes.
+- Never automatically downgrade to plaintext HTTP, skip peer validation or accept an unknown certificate as a recovery shortcut.
 
 - Define the service credential/token issuance and validation mechanism for Jobs calling API; credentials must be short-lived and cryptographically verifiable.
 - Define least-privilege scopes/permissions for each Jobs-to-API operation; reject unauthorized or out-of-scope calls.
