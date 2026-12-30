@@ -528,6 +528,13 @@ Arbitrary user code execution does not belong in API request handling. Isolated 
 - REST is the durable source of truth for run status, history and progress snapshots.
 - WebSocket/SSE may notify clients of progress while connected.
 - Disconnecting a client must not stop work.
+- Database availability is a prerequisite for processing steps that must persist or read authoritative state. If the database becomes unavailable, Jobs must stop affected database-dependent work at a safe boundary and preserve the last successfully committed checkpoint.
+- Jobs must not report a stage, batch or run as completed until its required outputs and corresponding state/checkpoint have been durably committed.
+- After database recovery, validate connectivity and the consistency of relevant durable state before resuming. Retry work that was not durably committed using idempotent processing so retries do not create duplicate or conflicting results.
+- Any work performed after the last durable checkpoint must be treated as uncommitted and safely repeated or recomputed; in-memory progress alone is not evidence of completion.
+- If durable state is inconsistent or safe retry cannot be established, pause the affected work for explicit recovery rather than guessing or advancing checkpoints.
+- Exact database-health detection, safe-stop boundaries, transaction/batch commit semantics, checkpoint consistency checks, retry scope and recovery status transitions remain open under O-26.
+
 - Temporary API unavailability must not automatically terminate already accepted Jobs work. Jobs may continue authorized in-flight work using durable instructions, persisted state and safe checkpoints.
 - Jobs must not invent new user intent or bypass API authorization while the API is unavailable. Starting additional work during an outage is limited to explicitly pre-authorized, durable workflow instructions and predefined admission rules; otherwise new work waits for API recovery.
 - Jobs must persist progress, stage outcomes and checkpoints in its assigned durable records, and safely retry/reconcile task delivery without duplicating effects.
