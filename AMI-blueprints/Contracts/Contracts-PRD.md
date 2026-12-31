@@ -193,6 +193,8 @@ They must support the required instrument, exchange, timeframe, OHLCV, timestamp
 
 **Canonical candle provenance (owner-approved 2026-12-31):** Every canonical candle must retain a reference to the exact provider observation from which it was created. The reference must allow AMI to trace the canonical candle back to its source observation for audit, investigation of provider discrepancies and future correction handling. The referenced provider observation remains preserved in API-owned raw storage; this requirement does not permit Jobs to modify or overwrite raw provider records.
 
+**Multiple provider observations for one candle (owner-approved 2026-12-31):** Where multiple provider observations exist for the same canonical candle identity, the canonical dataset must expose one currently selected observation as the source of the canonical candle. References to the other observations must also be retained for traceability; observations must not be discarded merely because they were not selected. The selection and correction/versioning rules for competing or changed observations are defined separately under C-004 and are not settled by this decision.
+
 Data contracts must preserve lineage/version references so derived or corrected data can be traced to source observations and processing versions. They must not imply that Jobs can update or overwrite API-owned raw provider records.
 
 Missing, invalid, incomplete and quality-rejected data must be represented explicitly. Consumers must not fabricate candles or silently treat a missing interval as a valid candle.
