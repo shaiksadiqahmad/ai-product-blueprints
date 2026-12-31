@@ -205,7 +205,7 @@ Data contracts must preserve lineage/version references so derived or corrected 
 
 Missing, invalid, incomplete and quality-rejected data must be represented explicitly. Consumers must not fabricate candles or silently treat a missing interval as a valid candle.
 
-The precise correction/version model remains subject to API PRD O-09 until resolved.
+**Candle correction versioning (owner-approved 2026-12-31):** When a later provider observation supplies corrected values for an existing candle identity, AMI must create a new canonical candle version rather than overwrite the previously accepted version. Preserve prior accepted versions for audit and historical investigation. Exactly one version is designated as the currently active canonical version for ordinary current-data reads. Each version must retain its exact source provider-observation reference so the correction history remains traceable. This decision establishes immutable version history and a single active version; the criteria for accepting/selecting a competing observation, version identifiers and timestamps, activation/rollback rules, and downstream recalculation/invalidation remain open for subsequent C-004 decisions.
 
 ### 7.3 Provider operation and raw-data handoff
 
