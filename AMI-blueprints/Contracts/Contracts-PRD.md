@@ -207,6 +207,9 @@ Missing, invalid, incomplete and quality-rejected data must be represented expli
 
 **Candle correction versioning (owner-approved 2026-12-31):** When a later provider observation supplies corrected values for an existing candle identity, AMI must create a new canonical candle version rather than overwrite the previously accepted version. Preserve prior accepted versions for audit and historical investigation. Exactly one version is designated as the currently active canonical version for ordinary current-data reads. Each version must retain its exact source provider-observation reference so the correction history remains traceable. This decision establishes immutable version history and a single active version; the criteria for accepting/selecting a competing observation, version identifiers and timestamps, activation/rollback rules, and downstream recalculation/invalidation remain open for subsequent C-004 decisions.
 
+
+**Scan data-version selection and reproducibility (owner-approved 2026-12-31):** The normal AMI workflow remains sequential: ingestion jobs fetch, validate and persist market data; only after the required data is prepared does a scan job execute against the saved data. Every new scan uses the latest accepted active canonical candle versions by default. Each scan run must also retain an immutable snapshot/reference identifying the exact candle versions it consumed, alongside its definition and engine versions, so the run can be reproduced later. Reproduction of a prior scan must use those original candle-version references even if later provider corrections create newer active versions. This supports both current-data analysis and faithful historical reproduction without changing the ingestion-before-scan workflow.
+
 ### 7.3 Provider operation and raw-data handoff
 
 The provider-operation contract is provider-neutral and API-owned at the operational boundary.
