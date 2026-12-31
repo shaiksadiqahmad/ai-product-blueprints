@@ -509,3 +509,6 @@ The Shared Contracts workstream is ready for implementation use when:
 - Parent AMI platform PRD — platform-wide product intent, subject to later confirmed decisions.
 
 **Change control:** Any change to this PRD must be reviewed against the API PRD, Jobs PRD, parent platform PRD and confirmed owner decisions. The Shared Contracts PRD must not silently redefine service ownership or product scope.
+
+
+**Missing candle intervals (owner-approved 2026-12-31):** AMI must preserve missing candle intervals as explicit data gaps. It must not generate or insert synthetic candles to fill gaps, including candles that copy the previous close into OHLC fields and assign zero volume. Missing intervals must remain distinguishable from valid candles with zero volume. Data completeness and any gap diagnostics must be represented separately from the candle records; downstream charts, indicators and scans must not treat a missing interval as an observed candle.
