@@ -783,9 +783,10 @@ The provider-operation contract remains the place to define the exact cross-serv
 The following is the confirmed AMI ingestion/contract policy for Upstox candle timestamps:
 
 1. Preserve the original Upstox response body unchanged in raw provider storage before mapping.
-2. Parse the candle timestamp as an offset-aware timestamp. The official example uses an ISO-8601 value with an explicit `+05:30` offset; do not infer a timezone if an offset is absent or ambiguous.
-3. Store the canonical AMI candle timestamp in UTC.
-4. Retain the original timestamp text/representation and supplied offset in provenance where needed for auditability and provider reconciliation.
-5. If the timestamp is missing, malformed or cannot be parsed unambiguously with its offset, reject or quarantine that candle and record a data-quality diagnostic. Never silently guess a timezone or substitute one.
+2. Treat the provider candle timestamp as the start of the candle interval; the canonical candle identity uses this interval-start timestamp (for example, 09:15 for a 09:15–09:20 five-minute candle).
+3. Parse the candle timestamp as an offset-aware timestamp. The official example uses an ISO-8601 value with an explicit `+05:30` offset; do not infer a timezone if an offset is absent or ambiguous.
+4. Store the canonical AMI candle timestamp in UTC.
+5. Retain the original timestamp text/representation and supplied offset in provenance where needed for auditability and provider reconciliation.
+6. If the timestamp is missing, malformed or cannot be parsed unambiguously with its offset, reject or quarantine that candle and record a data-quality diagnostic. Never silently guess a timezone or substitute one.
 
 This is AMI's normalization policy; it does not imply that the provider response itself is rewritten or that the SDK's generic candle tuple has a strongly typed timestamp property.
