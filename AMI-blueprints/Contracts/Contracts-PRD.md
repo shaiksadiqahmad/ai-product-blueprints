@@ -532,6 +532,8 @@ The final public HTTP status mapping and detailed API error taxonomy are governe
 
 Where applicable, errors and messages must carry correlation ID, operation/task ID, stable machine-readable code, safe human-readable message, retryability guidance and structured field details. Never expose secrets, provider tokens, internal stack traces or sensitive payloads in public error messages.
 
+**Retryability indicator in API errors (owner-approved 2027-01-01):** Include an optional `retryable` boolean in the RFC 9457 Problem Details response when retryability is meaningful and can be determined. `true` means retrying the same request may succeed after the transient condition clears without changing the request; `false` means repeating the same request is not expected to succeed and the request or relevant state/credentials must first change. Omit the member when retryability cannot be meaningfully determined. Its absence must not be interpreted as `true`. This is client guidance, not a guarantee of success or an instruction to retry immediately; clients must continue to respect applicable rate limits and retry guidance. The indicator does not replace HTTP status, stable error codes, operation lifecycle/recovery rules or provider-specific retry policy.
+
 ---
 
 ## 8. Task, event and workflow contracts
