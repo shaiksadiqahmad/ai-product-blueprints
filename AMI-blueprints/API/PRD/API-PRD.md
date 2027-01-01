@@ -203,6 +203,34 @@ The `requested_range` is the data/date interval requested for the logical batch,
 
 **Create-operation instrument selection (owner-approved 2027-01-01; extended 2027-01-01):** The create request must support (a) explicit instrument identifiers for targeted retrieval, (b) predefined instrument universes for broad retrieval, including the approved active NSE/BSE ordinary-equity universe and supported index universes such as Nifty 50 and Nifty 500, and (c) a user-managed custom collection selected through the existing watchlist feature. Watchlists are reusable instrument collections that users may create, rename, delete, add instruments to, remove instruments from and order; they may be selected for both historical-data retrieval and market scans. Each collection has a system-generated, unique, immutable `collection_id` distinct from its user-editable `name`; requests reference the ID, never the name. For a selected predefined universe or custom collection, the API resolves and records the concrete instrument membership at operation acceptance so the accepted operation scope remains reproducible if the universe/collection membership later changes. Changes to a collection affect future operations only and do not mutate accepted operation membership or prior scan snapshots. Explicit instrument selection remains available for one-off requests. Exact JSON field names and remaining create-request validation rules remain open.
 
+**Create-operation instrument-selection request shape (owner-approved 2027-01-01):** Each historical retrieval create request selects exactly one scope using one `instrument_selection` object. The `mode` is one of `EXPLICIT`, `UNIVERSE` or `COLLECTION`, and only the identifier field appropriate to that mode is supplied:
+```json
+{
+  "instrument_selection": {
+    "mode": "EXPLICIT",
+    "instrument_ids": ["NSE_EQ|INE002A01018", "NSE_EQ|INE009A01021"]
+  }
+}
+```
+```json
+{
+  "instrument_selection": {
+    "mode": "UNIVERSE",
+    "universe_id": "univ_01HXYZ..."
+  }
+}
+```
+```json
+{
+  "instrument_selection": {
+    "mode": "COLLECTION",
+    "collection_id": "col_8f31a92d"
+  }
+}
+```
+For `EXPLICIT`, `instrument_ids` is required; for `UNIVERSE`, `universe_id` is required; for `COLLECTION`, `collection_id` is required. Fields belonging to other modes must not be supplied. The API rejects missing, conflicting or mode-inappropriate selection fields. Each predefined universe has a system-managed, unique, immutable `universe_id`, separate from its user-facing name/label; requests reference `universe_id`, never the name/label. Universe membership is resolved and snapshotted when the operation is accepted, just as collection membership is. The exact identifier format and full validation/error schema remain implementation details/open unless separately specified.
+
+
 **Optional batch-item timestamps (owner-approved 2027-01-01):** Batch details may include:
 - `started_at`: the timestamp when the logical batch first began execution.
 - `completed_at`: the timestamp when the batch most recently reached its current resolved state (`SUCCESS`, `PARTIAL_SUCCESS` or `FAILED`).
