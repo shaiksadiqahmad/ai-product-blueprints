@@ -360,6 +360,8 @@ Example diagnostic entry:
 
 The `requested_range` is the data/date interval requested for the logical batch, not an individual attempt's execution time. The batch remains the stable identity across retries; attempt history remains associated with it under the previously approved lifecycle rules.
 
+**Create-operation instrument selection (owner-approved 2027-01-01):** The create request must support both (a) an explicit list of instrument identifiers for targeted retrieval and (b) selection of a predefined instrument universe for broad retrieval, including the approved active NSE/BSE ordinary-equity universe. When a universe is selected, the API resolves and records the concrete instrument membership at operation acceptance so the accepted operation scope remains reproducible if the universe later changes. Exact JSON field names, validation rules and remaining create-request fields are still open.
+
 **Optional batch-item timestamps (owner-approved 2027-01-01):** Batch details may include:
 - `started_at`: the timestamp when the logical batch first began execution.
 - `completed_at`: the timestamp when the batch most recently reached its current resolved state (`SUCCESS`, `PARTIAL_SUCCESS` or `FAILED`).
