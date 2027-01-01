@@ -336,9 +336,29 @@ The response has exactly three top-level members in this approved envelope: `ope
 | `batches.items[].requested_range.from` | string (date-time) | Inclusive range start, serialized as an RFC 3339/ISO 8601 UTC timestamp. |
 | `batches.items[].requested_range.to` | string (date-time) | Inclusive range end, serialized as an RFC 3339/ISO 8601 UTC timestamp. |
 | `batches.items[].attempt_count` | integer | Number of attempts associated with the logical batch; non-negative. |
-| `batches.items[].diagnostics` | array of objects | Safe, provider-neutral diagnostic entries; diagnostic object fields/schema remain open. Empty array when no diagnostics apply. |
+| `batches.items[].diagnostics` | array of objects | Safe, provider-neutral diagnostic entries using the diagnostic-entry schema below; empty array when no diagnostics apply. |
 
-The `requested_range` is the data/date interval requested for the logical batch, not an individual attempt's execution time. The batch remains the stable identity across retries; attempt history remains associated with it under the previously approved lifecycle rules. The diagnostic entry schema and any optional batch-item metadata remain open. Example:
+**Diagnostic-entry schema (owner-approved 2027-01-01):** Each object in `batches.items[].diagnostics` contains the following fields:
+
+| JSON path | Type | Meaning / constraints |
+|---|---|---|
+| `batches.items[].diagnostics[].code` | string | Stable machine-readable diagnostic code. |
+| `batches.items[].diagnostics[].message` | string | Safe, human-readable explanation; must remain provider-neutral and must not expose secrets, credentials, raw provider exception details or internal stack traces. |
+| `batches.items[].diagnostics[].severity` | string enum | Diagnostic severity. `WARNING` is an example value; the complete allowed severity vocabulary remains to be defined. |
+
+The diagnostic code is intended for client-side classification and handling; the message is intended for display/troubleshooting. Provider-specific codes and mappings remain internal to the API integration. The schema settles these three fields and their types, but does not yet define the complete severity enum vocabulary or any optional diagnostic metadata.
+
+Example diagnostic entry:
+
+```json
+{
+  "code": "DATA_INCOMPLETE",
+  "message": "Some expected candles are missing.",
+  "severity": "WARNING"
+}
+```
+
+The `requested_range` is the data/date interval requested for the logical batch, not an individual attempt's execution time. The batch remains the stable identity across retries; attempt history remains associated with it under the previously approved lifecycle rules. Optional batch-item metadata remains open. Example:
 
 ```json
 {
