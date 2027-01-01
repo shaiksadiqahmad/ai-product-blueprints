@@ -114,6 +114,15 @@ Large historical pulls use the confirmed hybrid asynchronous model:
 7. Jobs processes batches idempotently and records batch/operation progress, checkpoints, outcomes and failures in Jobs-owned processing tables.
 8. API exposes durable operation status, progress, partial completion, failure and permitted recovery controls.
 
+Provider-operation status visibility (owner-approved 2027-01-01):
+- The status resource returns both an operation-level aggregate summary and batch-level detail.
+- The aggregate summary includes overall operation state/progress and counts of required batches by current status, including successful, pending/queued, running/retrying, partially successful and failed work where applicable. A logical batch is counted once regardless of its attempt history.
+- Each batch detail includes its stable batch ID, current state, requested data/date range, attempt count and relevant safe failure diagnostics when applicable. Its traceable attempts remain associated with that batch.
+- Diagnostics exposed through the API must be provider-neutral and safe for clients; do not expose credentials, secrets, raw provider exception details or stack traces. Provider-specific codes and mappings remain internal to the API provider integration.
+- The UI may show the aggregate summary first and reveal batch detail on demand, but the API status contract must make both levels available.
+- Exact field names/types, pagination or bounded-detail strategy for very large operations, and detailed progress-percentage calculation remain to be specified in the shared resource schemas.
+
+
 Streaming is not a first-release requirement. A large synchronous API response or unbounded in-memory payload is not an acceptable substitute for bounded retrieval.
 
 ### 4.3 Raw data and provenance
