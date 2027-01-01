@@ -278,6 +278,15 @@ The approved provider-batch states are:
 - `FAILED`: the batch could not be completed.
 - `CANCELLED`: the batch was stopped before completion.
 
+Provider-operation status resource detail (owner-approved 2027-01-01):
+- The operation status resource exposes an aggregate summary for the overall operation, including its current operation state and overall progress.
+- The aggregate progress summary includes counts of required batches by status, at minimum successful, pending/queued, running/retrying, partially successful and failed work where applicable. Counts must be consistent with the operation's required batch set and must not double-count a batch because it has multiple attempts.
+- The same status resource also exposes batch-level detail. Each logical batch entry includes its stable batch ID, current batch state, requested data/date range, attempt count and relevant safe failure diagnostics when applicable.
+- Attempt history remains associated with its logical batch; retries create new attempts under the existing stable batch ID, consistent with the approved C-002/C-008 rules.
+- Batch-level diagnostics must be suitable for user troubleshooting without exposing secrets, credentials, raw provider exception details or internal stack traces. Provider-specific codes remain within the API integration boundary; public/shared diagnostics use provider-neutral categories and safe messages.
+- The operation-level aggregate and batch-level detail are both available through the status resource. A client may present the aggregate summary by default and reveal batch details on demand; hiding details in the UI must not remove them from the contract.
+- This approval settles the status resource's aggregate-plus-batch visibility and the listed minimum batch information. Exact field names/types, pagination or bounded-detail strategy for very large operations, create/cancel request schemas, raw-data reference fields and detailed progress percentage calculation remain to be specified in the individual contracts.
+
 Lifecycle invariants:
 - An operation is `SUCCESS` only when every required batch succeeds and passes applicable validation/completeness checks.
 - A failed batch does not by itself make the overall operation `FAILED`; it may be retried.
