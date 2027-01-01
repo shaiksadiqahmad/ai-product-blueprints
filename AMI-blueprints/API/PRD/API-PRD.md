@@ -267,6 +267,9 @@ For `EXPLICIT`, `instrument_ids` is required; for `UNIVERSE`, `universe_id` is r
 
 **Validation error aggregation (owner-approved 2027-01-01):** When a request contains multiple independently detectable validation issues, AMI returns all detected issues together in one error response rather than stopping at the first issue. Each issue is represented as an entry in the RFC 9457 `errors` array using the approved field, code and message structure (and `instrument_id` where applicable). Validation may stop where an earlier failure makes later checks impossible or unsafe; AMI must not invent or report speculative issues. The request remains all-or-nothing: if validation fails, no partial operation is created and no provider call is made. This reduces correction cycles while preserving deterministic, safe validation.
 
+**Validation error ordering (owner-approved 2027-01-01):** AMI returns aggregated validation issues in a deterministic order: errors are ordered by the corresponding request-field order, and repeated item-level errors (such as errors for multiple `instrument_ids`) preserve the items' original order in the request. This ordering is applied consistently across equivalent validation responses and does not change which issues are detected or the all-or-nothing rejection behaviour.
+
+
 
 **HTTP status-code semantics for API errors (owner-approved 2027-01-01):** AMI follows standard HTTP semantics for error responses; it does not define proprietary HTTP status codes. The approved mappings are:
 - `400 Bad Request`: malformed or syntactically invalid request.
