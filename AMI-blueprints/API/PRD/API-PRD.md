@@ -201,7 +201,7 @@ Example diagnostic entry:
 
 The `requested_range` is the data/date interval requested for the logical batch, not an individual attempt's execution time. The batch remains the stable identity across retries; attempt history remains associated with it under the previously approved lifecycle rules.
 
-**Create-operation instrument selection (owner-approved 2027-01-01; extended 2027-01-01):** The create request must support (a) explicit instrument identifiers for targeted retrieval, (b) predefined instrument universes for broad retrieval, including separate active NSE ordinary-equity and active BSE ordinary-equity universes, plus supported index universes such as Nifty 50 and Nifty 500, and (c) a user-managed custom collection selected through the existing watchlist feature. Watchlists are reusable instrument collections that users may create, rename, delete, add instruments to, remove instruments from and order; they may be selected for both historical-data retrieval and market scans. Each collection has a system-generated, unique, immutable `collection_id` distinct from its user-editable display name; requests reference the ID, never the name. Each predefined universe likewise has a system-managed, unique, immutable `universe_id` distinct from its user-facing display name; requests reference the ID, never the name. For a selected predefined universe or custom collection, the API resolves and records the concrete instrument membership at operation acceptance so the accepted operation scope remains reproducible if the universe/collection membership later changes. Changes to a collection affect future operations only and do not mutate accepted operation membership or prior scan snapshots. Explicit instrument selection remains available for one-off requests. Exact JSON field names and remaining create-request validation rules remain open.
+**Create-operation instrument selection (owner-approved 2027-01-01; extended 2027-01-01):** The create request must support (a) explicit instrument identifiers for targeted retrieval, (b) predefined instrument universes for broad retrieval, including separate active NSE ordinary-equity and active BSE ordinary-equity universes, plus supported index universes such as Nifty 50 and Nifty 500, and (c) a user-managed custom collection selected through the existing watchlist feature. Watchlists are reusable instrument collections that users may create, rename, delete, add instruments to, remove instruments from and order; they may be selected for both historical-data retrieval and market scans. When creating a collection/watchlist, the user supplies its display name. AMI generates a unique, opaque, immutable `collection_id` distinct from that name; requests reference the ID, never the name. Renaming the collection changes only its display name. Each predefined universe likewise has a system-managed, unique, immutable `universe_id` distinct from its user-facing display name; requests reference the ID, never the name. For a selected predefined universe or custom collection, the API resolves and records the concrete instrument membership at operation acceptance so the accepted operation scope remains reproducible if the universe/collection membership later changes. Changes to a collection affect future operations only and do not mutate accepted operation membership or prior scan snapshots. Explicit instrument selection remains available for one-off requests. Exact JSON field names and remaining create-request validation rules remain open.
 
 **Create-operation instrument-selection request shape (owner-approved 2027-01-01; clarified 2027-01-01):** Each historical retrieval create request selects exactly one scope using one `instrument_selection` object. The `mode` is one of `EXPLICIT`, `UNIVERSE` or `COLLECTION`, and only the identifier field appropriate to that mode is supplied:
 ```json
@@ -216,7 +216,7 @@ The `requested_range` is the data/date interval requested for the logical batch,
 {
   "instrument_selection": {
     "mode": "UNIVERSE",
-    "universe_id": "univ_nse_active_equities"
+    "universe_id": "7f3a9c21-6b84-4d2e-9a15-2c8e6b410a73"
   }
 }
 ```
@@ -224,7 +224,7 @@ The `requested_range` is the data/date interval requested for the logical batch,
 {
   "instrument_selection": {
     "mode": "UNIVERSE",
-    "universe_id": "univ_bse_active_equities"
+    "universe_id": "a2d84e67-1c93-4f50-b7a2-8d61e3095c42"
   }
 }
 ```
@@ -232,11 +232,11 @@ The `requested_range` is the data/date interval requested for the logical batch,
 {
   "instrument_selection": {
     "mode": "COLLECTION",
-    "collection_id": "col_8f31a92d"
+    "collection_id": "c91e5b74-3a62-4d08-9f21-6b7a4e35d802"
   }
 }
 ```
-For `EXPLICIT`, `instrument_ids` is required; for `UNIVERSE`, `universe_id` is required; for `COLLECTION`, `collection_id` is required. Fields belonging to other modes must not be supplied. The initial predefined exchange-wide equity universes are separate entries for active NSE ordinary equities and active BSE ordinary equities; they are not collapsed into one NSE+BSE selection. Supported index universes (for example Nifty 50 and Nifty 500) may also be separate predefined entries where supported. Each predefined universe has a system-managed, unique, immutable `universe_id`, separate from its user-facing display name; requests reference `universe_id`, never the display name. User-managed collections/watchlists remain a separate, extensible facility: each collection has its own system-generated, unique, immutable `collection_id`, separate from its editable display name, and users may create additional collections over time. Do not create user-defined universes as a second custom-list feature; user-defined instrument groupings use collections. The API rejects missing, conflicting or mode-inappropriate selection fields and resolves/snapshots the concrete membership of a selected universe or collection when an operation is accepted. The exact ID-generation format remains an implementation detail; IDs must be opaque, stable and non-reusable, and clients must not construct them.
+For `EXPLICIT`, `instrument_ids` is required; for `UNIVERSE`, `universe_id` is required; for `COLLECTION`, `collection_id` is required. Fields belonging to other modes must not be supplied. The initial predefined exchange-wide equity universes are separate entries for active NSE ordinary equities and active BSE ordinary equities; they are not collapsed into one NSE+BSE selection. Supported index universes (for example Nifty 50 and Nifty 500) may also be separate predefined entries where supported. Each predefined universe has a system-managed, unique, immutable `universe_id`, separate from its user-facing display name; requests reference `universe_id`, never the display name. User-managed collections/watchlists remain a separate, extensible facility: each collection has a user-supplied, editable display name and its own system-generated, unique, opaque, immutable `collection_id`, and users may create additional collections over time. Do not create user-defined universes as a second custom-list feature; user-defined instrument groupings use collections. The API rejects missing, conflicting or mode-inappropriate selection fields and resolves/snapshots the concrete membership of a selected universe or collection when an operation is accepted. Identifiers are opaque, server-generated and non-semantic (for example, UUID-style values); they must not encode exchange, universe type, collection name or other business meaning. The examples are illustrative only and do not mandate a particular identifier format. For user-created collections/watchlists, the user supplies the collection's display name when creating it and may later rename it; AMI generates the unique immutable `collection_id`. A rename changes only the display name, never the ID. Predefined universe names/labels are catalogue-managed by AMI, while their IDs are independently generated opaque identifiers. IDs remain stable and non-reusable; clients must not construct them.
 
 
 **Optional batch-item timestamps (owner-approved 2027-01-01):** Batch details may include:
