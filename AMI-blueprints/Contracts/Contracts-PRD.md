@@ -313,7 +313,7 @@ Provider-operation status resource detail (owner-approved 2027-01-01):
 | `batches.next_cursor` | string or null | Opaque next-page cursor; null when no further page exists. |
 | `batches.page_size` | integer | Page-size value, bounded by default 50 and maximum 200. |
 
-The response has exactly three top-level members in this approved envelope: `operation`, `progress` and `batches`. The diagnostic severity vocabulary, whether `page_size` reports requested or returned count, zero-batch percentage behavior, and additional timestamps/metadata remain open. The following illustrates the approved envelope, not a finalized batch-item schema:
+The response has exactly three top-level members in this approved envelope: `operation`, `progress` and `batches`. Whether `page_size` reports requested or returned count, zero-batch percentage behavior, and additional timestamps/metadata remain open. The following illustrates the approved envelope, not a finalized batch-item schema:
 
 ```json
 {
@@ -344,9 +344,9 @@ The response has exactly three top-level members in this approved envelope: `ope
 |---|---|---|
 | `batches.items[].diagnostics[].code` | string | Stable machine-readable diagnostic code. |
 | `batches.items[].diagnostics[].message` | string | Safe, human-readable explanation; must remain provider-neutral and must not expose secrets, credentials, raw provider exception details or internal stack traces. |
-| `batches.items[].diagnostics[].severity` | string enum | Diagnostic severity. `WARNING` is an example value; the complete allowed severity vocabulary remains to be defined. |
+| `batches.items[].diagnostics[].severity` | string enum | Diagnostic severity; allowed values are `INFO`, `WARNING` and `ERROR`. |
 
-The diagnostic code is intended for client-side classification and handling; the message is intended for display/troubleshooting. Provider-specific codes and mappings remain internal to the API integration. The schema settles these three fields and their types, but does not yet define the complete severity enum vocabulary or any optional diagnostic metadata.
+The diagnostic code is intended for client-side classification and handling; the message is intended for display/troubleshooting. Provider-specific codes and mappings remain internal to the API integration. The approved severity values are `INFO` (informational; no action normally required), `WARNING` (requires attention but usable data may remain) and `ERROR` (a problem prevented the batch from completing correctly). These values are diagnostic severity labels, not replacements for the operation or batch lifecycle states. Any optional diagnostic metadata remains open.
 
 Example diagnostic entry:
 
