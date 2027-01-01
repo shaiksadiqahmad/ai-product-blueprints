@@ -148,7 +148,7 @@ Provider-operation status visibility (owner-approved 2027-01-01):
 | `batches.next_cursor` | string or null | Opaque next-page cursor; null when no further page exists. |
 | `batches.page_size` | integer | Page-size value, bounded by default 50 and maximum 200. |
 
-The response has exactly three top-level members in this approved envelope: `operation`, `progress` and `batches`. Whether `page_size` reports requested or returned count, zero-batch percentage behavior, and additional timestamps/metadata remain open. The following illustrates the approved envelope, not a finalized batch-item schema:
+The response has exactly three top-level members in this approved envelope: `operation`, `progress` and `batches`. `batches.page_size` reports the effective page-size limit applied to the request (the requested limit after applying the default and maximum), not the number of items returned on the current page. Therefore it remains consistent across pages; clients determine the actual returned count from `batches.items.length`. For example, with an effective page size of 50, a final page containing 12 batches still reports `page_size: 50` and contains 12 entries in `items`. Zero-batch percentage behavior and additional timestamps/metadata remain open. The following illustrates the approved envelope, not a finalized batch-item schema:
 
 ```json
 {
