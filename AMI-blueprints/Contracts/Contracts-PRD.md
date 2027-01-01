@@ -534,6 +534,8 @@ Confidence must have a documented range and interpretation. It must not be repre
 
 ### 7.5 Common errors and correlation
 
+**Unknown request fields (owner-approved 2027-01-01):** AMI rejects request payloads containing fields/properties that are not defined by the applicable request contract. Return `400 Bad Request` using the approved RFC 9457 Problem Details format and identify each detected unknown field in the itemized `errors` array, following the approved aggregation and deterministic-ordering rules. AMI must not silently ignore an unknown request field or imply that an unsupported option was applied. This decision governs request payloads; response-side handling of unknown fields and enum values remains subject to the separate DTO/compatibility contract.
+
 Cross-component contracts must define a consistent error envelope for validation failures, authorization failures, missing resources, conflicts, rate limits, unavailable dependencies, unsupported capabilities and processing failures.
 
 The final public HTTP status mapping and detailed API error taxonomy are governed by API PRD O-08. Internal task/event failure categories must remain distinguishable from public HTTP status codes.
