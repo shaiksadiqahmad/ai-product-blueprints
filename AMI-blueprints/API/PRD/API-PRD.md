@@ -548,6 +548,10 @@ Deletion and recovery policy:
 - The 45-day expiry applies only after the user has explicitly moved the scanner to the recycle bin; it is not permission to delete active saved scanners.
 
 
+
+
+**Historical retrieval date-range request (owner-approved 2027-01-01):** Historical-data retrieval requests accept `date_range.from` and `date_range.to` as inclusive calendar dates in `YYYY-MM-DD` format. The frontend may provide presets (3 months, 6 months, 1 year and 2 years) or custom dates; it submits the resolved concrete dates. The API validates the range and partitions provider requests into provider-compatible batches. This request field is for historical retrieval, not technical scanning. Technical scans operate exclusively on the central local market-data database; a scan must never initiate an Upstox/provider call to fill missing data. Scan lookback/range is evaluated against locally available data, with missing or insufficient coverage reported explicitly. Backfill requires a separate explicit historical-data retrieval operation.
+
 ### 8.3 Watchlists
 
 The first release supports user-managed watchlists as reusable custom instrument collections:
