@@ -608,6 +608,8 @@ Every contract artefact must declare its schema version or be governed by a clea
 
 A changelog must record contract changes, affected consumers, migration guidance and deprecation/removal plans. Public API versioning (for example, /api/v1/) is separately governed by the API PRD and must not be conflated with the shared package version.
 
+**API breaking-version deprecation notice (owner-approved 2027-01-01):** Before retiring a supported public API major version, AMI must provide users with at least 90 days' notice. The notice must identify the affected version, its replacement, migration guidance and the planned retirement date. Ninety days is a minimum notice period, not an automatic retirement deadline; AMI may support the older version longer. A security emergency may justify a shorter period or exceptional retirement, but AMI must communicate the issue and required action clearly as soon as practicable.
+
 ---
 
 ## 10. Generated language types and source of truth
