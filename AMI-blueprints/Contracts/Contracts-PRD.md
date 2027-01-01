@@ -287,7 +287,42 @@ Provider-operation status resource detail (owner-approved 2027-01-01):
 - The operation-level aggregate and batch-level detail are both available through the status resource. A client may present the aggregate summary by default and reveal batch details on demand; hiding details in the UI must not remove them from the contract.
 - **Processing progress calculation (owner-approved 2027-01-01):** Overall progress is the percentage of required logical batches that have reached a resolved outcome (`SUCCESS`, `PARTIAL_SUCCESS` or `FAILED`) divided by the total number of required logical batches. `QUEUED`, `RUNNING` and `RETRYING` batches are not resolved and do not contribute to the numerator. Each logical batch is counted once; retries/attempts do not create additional batches and do not change the denominator. This is a processing-completion measure, not a successful-data-completeness measure. The aggregate status counts must continue to distinguish `SUCCESS`, `PARTIAL_SUCCESS` and `FAILED`, so 100% processing progress cannot be interpreted as 100% successful data.
 - **Batch-detail pagination (owner-approved 2027-01-01):** The operation status resource always returns the operation-level aggregate summary, regardless of batch-detail pagination. Batch details use opaque cursor-based pagination. The default page size is 50 batches and the maximum permitted page size is 200. Responses provide a next-page cursor when more batch details are available; clients continue until no next-page cursor is returned. Batch ordering must be deterministic and based on stable batch ordering/identity so pagination does not rely on mutable status values. The cursor is opaque to clients.
-- This approval settles the status resource's aggregate-plus-batch visibility, the listed minimum batch information and the processing-progress calculation. Exact field names/types, create/cancel request schemas and raw-data reference fields remain to be specified in the individual contracts.
+- This approval settles the status resource's aggregate-plus-batch visibility, the listed minimum batch information and the processing-progress calculation. The nested response envelope and aggregate field names/types are specified below; batch-item field schema, create/cancel request schemas and raw-data-reference fields remain open.
+
+**Nested status-response envelope and aggregate field names/types (owner-approved 2027-01-01):** Use the nested structure below for the operation status response. This approval settles the names, nesting and types of the operation envelope, aggregate progress fields and batch-pagination envelope; it does not yet freeze the internal schema of each object in `batches.items`.
+
+| JSON path | Type | Meaning / constraints |
+|---|---|---|
+| `operation` | object | Operation identity and lifecycle metadata. |
+| `operation.operation_id` | string | Stable opaque operation identifier. |
+| `operation.status` | string enum | Current operation state, using the approved provider-operation state vocabulary. |
+| `operation.created_at` | string (date-time) | Creation timestamp serialized as an RFC 3339/ISO 8601 UTC timestamp. |
+| `operation.updated_at` | string (date-time) | Most recent persisted operation-update timestamp, serialized as an RFC 3339/ISO 8601 UTC timestamp. |
+| `progress` | object | Aggregate processing progress and required-batch counts. |
+| `progress.percentage` | integer | Processing percentage from 0 through 100, calculated using the approved resolved-batch formula. |
+| `progress.total_batches` | integer | Total required logical batches; non-negative. |
+| `progress.resolved_batches` | integer | Required batches in `SUCCESS`, `PARTIAL_SUCCESS` or `FAILED`; non-negative. |
+| `progress.successful_batches` | integer | Required batches currently in `SUCCESS`; non-negative. |
+| `progress.partial_success_batches` | integer | Required batches currently in `PARTIAL_SUCCESS`; non-negative. |
+| `progress.failed_batches` | integer | Required batches currently in `FAILED`; non-negative. |
+| `progress.queued_batches` | integer | Required batches currently in `QUEUED`; non-negative. |
+| `progress.running_batches` | integer | Required batches currently in `RUNNING`; non-negative. |
+| `progress.retrying_batches` | integer | Required batches currently in `RETRYING`; non-negative. |
+| `batches` | object | Paginated batch-detail collection; aggregate progress is independent of this page. |
+| `batches.items` | array of objects | Current page of logical batch details; item schema remains open. |
+| `batches.next_cursor` | string or null | Opaque next-page cursor; null when no further page exists. |
+| `batches.page_size` | integer | Page-size value, bounded by default 50 and maximum 200. |
+
+The response has exactly three top-level members in this approved envelope: `operation`, `progress` and `batches`. Batch-item fields, whether `page_size` reports requested or returned count, zero-batch percentage behavior, and additional timestamps/metadata remain open. The following illustrates the approved envelope, not a finalized batch-item schema:
+
+```json
+{
+  "operation": { "operation_id": "op_123", "status": "RUNNING", "created_at": "2027-01-01T09:15:00Z", "updated_at": "2027-01-01T09:20:00Z" },
+  "progress": { "percentage": 70, "total_batches": 10, "resolved_batches": 7, "successful_batches": 6, "partial_success_batches": 1, "failed_batches": 0, "queued_batches": 1, "running_batches": 2, "retrying_batches": 0 },
+  "batches": { "items": [], "next_cursor": null, "page_size": 50 }
+}
+```
+
 
 Lifecycle invariants:
 - An operation is `SUCCESS` only when every required batch succeeds and passes applicable validation/completeness checks.
