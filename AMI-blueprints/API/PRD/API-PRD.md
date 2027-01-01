@@ -709,6 +709,7 @@ The first release includes historical pattern analysis and basic hypothetical ba
 Chart candle responses must provide complete provenance and explicitly represent missing data:
 - Return OHLCV values and the requested/resolved timeframe information for each genuine candle.
 - Include the required boolean `is_partial` field on every canonical candle: `false` for a candle covering its normal timeframe duration and `true` for a shortened final candle caused by the relevant exchange session ending before the normal interval duration is complete.
+- Include AMI's stable internal `instrument_id` on every canonical candle as its instrument reference. The trading symbol remains descriptive instrument-master metadata, not the candle identity. Retain the exact provider-supplied instrument identifier as `provider_instrument_id` in the provider-scoped source/provenance mapping, together with the provider name and exchange/segment context. Multiple providers may map to the same AMI instrument. The provider identifier supports retrieval and reconciliation but does not replace `instrument_id` in canonical candle identity.
 - Include the data source, ingestion timestamp, quality status and freshness metadata.
 - Explicitly identify missing or unavailable candle ranges in the requested interval; do not make gaps indistinguishable from a continuous series.
 - Return a clear `data_unavailable` state when requested candle data does not exist (including when no usable candles are available for the requested range).
