@@ -122,7 +122,42 @@ Provider-operation status visibility (owner-approved 2027-01-01):
 - The UI may show the aggregate summary first and reveal batch detail on demand, but the API status contract must make both levels available.
 - **Processing progress calculation (owner-approved 2027-01-01):** Calculate overall progress as the percentage of required logical batches that have reached a resolved outcome (`SUCCESS`, `PARTIAL_SUCCESS` or `FAILED`) divided by the total required logical batch count. `QUEUED`, `RUNNING` and `RETRYING` batches do not count as resolved. Count each batch once regardless of its attempt history; retries do not increase the denominator or numerator. This percentage measures processing completion, not successful-data completeness. Keep successful, partially successful and failed batch counts distinct in the aggregate so 100% processing progress is never presented as 100% successful data.
 - **Batch-detail pagination (owner-approved 2027-01-01):** Always return the operation-level aggregate summary, even when batch details are paginated. Retrieve batch details using opaque cursor-based pagination, with a default page size of 50 and a maximum of 200. Return a next-page cursor when more details remain; clients continue until no next-page cursor is returned. Use deterministic ordering based on stable batch ordering/identity, not mutable status values. Clients treat cursors as opaque.
-- Exact field names/types, create/cancel request schemas and raw-data-reference fields remain to be specified in the shared resource schemas.
+- The nested status-response envelope and aggregate field names/types are specified below; batch-item field schema, create/cancel request schemas and raw-data-reference fields remain open.
+
+**Nested status-response envelope and aggregate field names/types (owner-approved 2027-01-01):** Use the nested structure below for the operation status response. This approval settles the names, nesting and types of the operation envelope, aggregate progress fields and batch-pagination envelope; it does not yet freeze the internal schema of each object in `batches.items`.
+
+| JSON path | Type | Meaning / constraints |
+|---|---|---|
+| `operation` | object | Operation identity and lifecycle metadata. |
+| `operation.operation_id` | string | Stable opaque operation identifier. |
+| `operation.status` | string enum | Current operation state, using the approved provider-operation state vocabulary. |
+| `operation.created_at` | string (date-time) | Creation timestamp serialized as an RFC 3339/ISO 8601 UTC timestamp. |
+| `operation.updated_at` | string (date-time) | Most recent persisted operation-update timestamp, serialized as an RFC 3339/ISO 8601 UTC timestamp. |
+| `progress` | object | Aggregate processing progress and required-batch counts. |
+| `progress.percentage` | integer | Processing percentage from 0 through 100, calculated using the approved resolved-batch formula. |
+| `progress.total_batches` | integer | Total required logical batches; non-negative. |
+| `progress.resolved_batches` | integer | Required batches in `SUCCESS`, `PARTIAL_SUCCESS` or `FAILED`; non-negative. |
+| `progress.successful_batches` | integer | Required batches currently in `SUCCESS`; non-negative. |
+| `progress.partial_success_batches` | integer | Required batches currently in `PARTIAL_SUCCESS`; non-negative. |
+| `progress.failed_batches` | integer | Required batches currently in `FAILED`; non-negative. |
+| `progress.queued_batches` | integer | Required batches currently in `QUEUED`; non-negative. |
+| `progress.running_batches` | integer | Required batches currently in `RUNNING`; non-negative. |
+| `progress.retrying_batches` | integer | Required batches currently in `RETRYING`; non-negative. |
+| `batches` | object | Paginated batch-detail collection; aggregate progress is independent of this page. |
+| `batches.items` | array of objects | Current page of logical batch details; item schema remains open. |
+| `batches.next_cursor` | string or null | Opaque next-page cursor; null when no further page exists. |
+| `batches.page_size` | integer | Page-size value, bounded by default 50 and maximum 200. |
+
+The response has exactly three top-level members in this approved envelope: `operation`, `progress` and `batches`. Batch-item fields, whether `page_size` reports requested or returned count, zero-batch percentage behavior, and additional timestamps/metadata remain open. The following illustrates the approved envelope, not a finalized batch-item schema:
+
+```json
+{
+  "operation": { "operation_id": "op_123", "status": "RUNNING", "created_at": "2027-01-01T09:15:00Z", "updated_at": "2027-01-01T09:20:00Z" },
+  "progress": { "percentage": 70, "total_batches": 10, "resolved_batches": 7, "successful_batches": 6, "partial_success_batches": 1, "failed_batches": 0, "queued_batches": 1, "running_batches": 2, "retrying_batches": 0 },
+  "batches": { "items": [], "next_cursor": null, "page_size": 50 }
+}
+```
+
 
 
 Streaming is not a first-release requirement. A large synchronous API response or unbounded in-memory payload is not an acceptable substitute for bounded retrieval.
