@@ -199,7 +199,7 @@ Example diagnostic entry:
 
 The `requested_range` is the data/date interval requested for the logical batch, not an individual attempt's execution time. The batch remains the stable identity across retries; attempt history remains associated with it under the previously approved lifecycle rules.
 
-**Create-operation instrument selection (owner-approved 2027-01-01):** The create request must support both (a) an explicit list of instrument identifiers for targeted retrieval and (b) selection of a predefined instrument universe for broad retrieval, including the approved active NSE/BSE ordinary-equity universe. When a universe is selected, the API resolves and records the concrete instrument membership at operation acceptance so the accepted operation scope remains reproducible if the universe later changes. Exact JSON field names, validation rules and remaining create-request fields are still open.
+**Create-operation instrument selection (owner-approved 2027-01-01; extended 2027-01-01):** The create request must support (a) explicit instrument identifiers for targeted retrieval, (b) predefined instrument universes for broad retrieval, including the approved active NSE/BSE ordinary-equity universe and supported index universes such as Nifty 50 and Nifty 500, and (c) a user-managed custom collection selected through the existing watchlist feature. Watchlists are reusable instrument collections that users may create, rename, delete, add instruments to, remove instruments from and order; they may be selected for both historical-data retrieval and market scans. Each collection has a system-generated, unique, immutable `collection_id` distinct from its user-editable `name`; requests reference the ID, never the name. For a selected predefined universe or custom collection, the API resolves and records the concrete instrument membership at operation acceptance so the accepted operation scope remains reproducible if the universe/collection membership later changes. Changes to a collection affect future operations only and do not mutate accepted operation membership or prior scan snapshots. Explicit instrument selection remains available for one-off requests. Exact JSON field names and remaining create-request validation rules remain open.
 
 **Optional batch-item timestamps (owner-approved 2027-01-01):** Batch details may include:
 - `started_at`: the timestamp when the logical batch first began execution.
@@ -550,16 +550,19 @@ Deletion and recovery policy:
 
 ### 8.3 Watchlists
 
-The first release supports user-managed watchlists:
+The first release supports user-managed watchlists as reusable custom instrument collections:
 - Users can create, rename and delete watchlists.
 - A user may maintain multiple watchlists.
 - Users can add and remove stocks in each watchlist.
 - Users can arrange stocks in a custom order and retain that order as a saved preference.
+- Each watchlist has a system-generated, unique, immutable `collection_id` separate from its user-editable `name`. The ID is the stable reference used by API requests and remains unchanged when the watchlist is renamed.
+- Users can select a watchlist by `collection_id` for both historical-data retrieval and market scans.
+- When a watchlist is selected for an accepted operation, AMI records a snapshot of its concrete instrument membership. Subsequent watchlist edits affect future operations only and do not alter accepted operation scope or prior scan snapshots.
 - The default displayed sort is percentage change, descending, with the biggest gainers at the top.
 - Users can sort by clicking any displayed column heading, using standard table-sorting behavior.
 - Applying a column sort is a view-level sorting operation and must not overwrite the saved custom order. The user can return to the custom order.
 
-Watchlist deletion is user-initiated; automatic deletion/retention behavior and detailed lifecycle rules remain subject to the applicable user-data governance policy.
+Watchlist deletion is user-initiated; automatic deletion/retention behavior and detailed lifecycle rules remain subject to the applicable user-data governance policy. The retention and reference behavior for deleting a watchlist that is already referenced by historical operations or scans must preserve those historical snapshots and remains subject to user-data governance.
 
 
 ### 8.4 Alert definitions
