@@ -148,7 +148,7 @@ Provider-operation status visibility (owner-approved 2027-01-01):
 | `batches.next_cursor` | string or null | Opaque next-page cursor; null when no further page exists. |
 | `batches.page_size` | integer | Page-size value, bounded by default 50 and maximum 200. |
 
-The response has exactly three top-level members in this approved envelope: `operation`, `progress` and `batches`. The diagnostic entry schema, whether `page_size` reports requested or returned count, zero-batch percentage behavior, and additional timestamps/metadata remain open. The following illustrates the approved envelope, not a finalized batch-item schema:
+The response has exactly three top-level members in this approved envelope: `operation`, `progress` and `batches`. The diagnostic severity vocabulary, whether `page_size` reports requested or returned count, zero-batch percentage behavior, and additional timestamps/metadata remain open. The following illustrates the approved envelope, not a finalized batch-item schema:
 
 ```json
 {
