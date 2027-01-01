@@ -384,7 +384,7 @@ The `requested_range` is the data/date interval requested for the logical batch,
 {
   "instrument_selection": {
     "mode": "UNIVERSE",
-    "universe_id": "univ_nse_active_equities"
+    "universe_id": "7f3a9c21-6b84-4d2e-9a15-2c8e6b410a73"
   }
 }
 ```
@@ -392,7 +392,7 @@ The `requested_range` is the data/date interval requested for the logical batch,
 {
   "instrument_selection": {
     "mode": "UNIVERSE",
-    "universe_id": "univ_bse_active_equities"
+    "universe_id": "a2d84e67-1c93-4f50-b7a2-8d61e3095c42"
   }
 }
 ```
@@ -400,11 +400,11 @@ The `requested_range` is the data/date interval requested for the logical batch,
 {
   "instrument_selection": {
     "mode": "COLLECTION",
-    "collection_id": "col_8f31a92d"
+    "collection_id": "c91e5b74-3a62-4d08-9f21-6b7a4e35d802"
   }
 }
 ```
-For `EXPLICIT`, `instrument_ids` is required; for `UNIVERSE`, `universe_id` is required; for `COLLECTION`, `collection_id` is required. Fields belonging to other modes must not be supplied. The initial predefined exchange-wide equity universes are separate entries for active NSE ordinary equities and active BSE ordinary equities; they are not collapsed into one NSE+BSE selection. Supported index universes (for example Nifty 50 and Nifty 500) may also be separate predefined entries where supported. Each predefined universe has a system-managed, unique, immutable `universe_id`, separate from its user-facing display name; requests reference `universe_id`, never the display name. User-managed collections/watchlists remain a separate, extensible facility: each collection has its own system-generated, unique, immutable `collection_id`, separate from its editable display name, and users may create additional collections over time. Do not create user-defined universes as a second custom-list feature; user-defined instrument groupings use collections. The API rejects missing, conflicting or mode-inappropriate selection fields and resolves/snapshots the concrete membership of a selected universe or collection when an operation is accepted. The exact ID-generation format remains an implementation detail; IDs must be opaque, stable and non-reusable, and clients must not construct them.
+For `EXPLICIT`, `instrument_ids` is required; for `UNIVERSE`, `universe_id` is required; for `COLLECTION`, `collection_id` is required. Fields belonging to other modes must not be supplied. The initial predefined exchange-wide equity universes are separate entries for active NSE ordinary equities and active BSE ordinary equities; they are not collapsed into one NSE+BSE selection. Supported index universes (for example Nifty 50 and Nifty 500) may also be separate predefined entries where supported. Each predefined universe has a system-managed, unique, immutable `universe_id`, separate from its user-facing display name; requests reference `universe_id`, never the display name. User-managed collections/watchlists remain a separate, extensible facility: each collection has its own system-generated, unique, immutable `collection_id`, separate from its editable display name, and users may create additional collections over time. Do not create user-defined universes as a second custom-list feature; user-defined instrument groupings use collections. The API rejects missing, conflicting or mode-inappropriate selection fields and resolves/snapshots the concrete membership of a selected universe or collection when an operation is accepted. Identifiers are opaque, server-generated and non-semantic (for example, UUID-style values); they must not encode exchange, universe type, collection name or other business meaning. The examples are illustrative only and do not mandate a particular identifier format. For user-created collections/watchlists, the user supplies the collection's display name when creating it and may later rename it; AMI generates the unique immutable `collection_id`. A rename changes only the display name, never the ID. Predefined universe names/labels are catalogue-managed by AMI, while their IDs are independently generated opaque identifiers. IDs remain stable and non-reusable; clients must not construct them.
 
 
 **Optional batch-item timestamps (owner-approved 2027-01-01):** Batch details may include:
