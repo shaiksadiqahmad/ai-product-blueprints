@@ -263,7 +263,20 @@ For `EXPLICIT`, `instrument_ids` is required; for `UNIVERSE`, `universe_id` is r
 **Explicit instrument validation (owner-approved 2027-01-01):** For an `EXPLICIT` historical-retrieval selection, validate every supplied instrument ID before creating the durable operation or making any provider request. The request is all-or-nothing: if any selected ID is invalid, inactive or unsupported for historical retrieval, reject the entire request; do not silently skip the instrument or create a partially scoped operation. The validation response must identify the problematic instrument ID(s) so the user can correct the selection and resubmit. No operation is created and no Upstox/provider call is made for a rejected request.
 
 
-**API error-response format (owner-approved 2027-01-01):** AMI uses RFC 9457 Problem Details for HTTP APIs as the common error-response foundation, serialized with the `application/problem+json` media type. Responses use the standard members `type`, `title`, `status`, `detail` and `instance`, plus the AMI extension member `code` (stable machine-readable overall error code). An optional `errors` array carries individual field/resource validation issues; each entry contains `field` (request field/path), `code` (stable machine-readable issue code) and `message` (safe human-readable explanation), with `instrument_id` included when an issue identifies a particular selected instrument. The structure is common across API error categories; `errors` is included when itemized issues apply. The HTTP status mapping, complete error-code catalogue and endpoint-specific validation rules remain to be defined separately. Error details must not expose credentials, secrets, raw provider exception details or internal stack traces.
+**API error-response format (owner-approved 2027-01-01):** AMI uses RFC 9457 Problem Details for HTTP APIs as the common error-response foundation, serialized with the `application/problem+json` media type. Responses use the standard members `type`, `title`, `status`, `detail` and `instance`, plus the AMI extension member `code` (stable machine-readable overall error code). An optional `errors` array carries individual field/resource validation issues; each entry contains `field` (request field/path), `code` (stable machine-readable issue code) and `message` (safe human-readable explanation), with `instrument_id` included when an issue identifies a particular selected instrument. The structure is common across API error categories; `errors` is included when itemized issues apply. The HTTP status mapping, complete error-code catalogue and endpoint-specific validation rules remain to be defined separately.
+
+**HTTP status-code semantics for API errors (owner-approved 2027-01-01):** AMI follows standard HTTP semantics for error responses; it does not define proprietary HTTP status codes. The approved mappings are:
+- `400 Bad Request`: malformed or syntactically invalid request.
+- `401 Unauthorized`: authentication is missing or invalid.
+- `403 Forbidden`: the caller is authenticated but is not authorized to perform the action.
+- `404 Not Found`: the requested resource does not exist or is not available to the caller under the API's resource-disclosure policy.
+- `409 Conflict`: the request conflicts with the current state of a resource.
+- `422 Unprocessable Content`: the request is syntactically valid but fails semantic or business validation, including invalid, inactive or unsupported explicitly selected instrument IDs.
+- `429 Too Many Requests`: the caller has exceeded an applicable rate limit.
+- `500 Internal Server Error`: an unexpected internal error occurred.
+- `503 Service Unavailable`: the API is temporarily unable to handle the request.
+
+The response body continues to use the approved RFC 9457 Problem Details format. Endpoint-specific mappings and any additional status codes may be specified where a distinct HTTP semantic is required, without changing this baseline. Error details must not expose credentials, secrets, raw provider exception details or internal stack traces.
 
 **Optional batch-item timestamps (owner-approved 2027-01-01):** Batch details may include:
 - `started_at`: the timestamp when the logical batch first began execution.
