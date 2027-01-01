@@ -114,6 +114,18 @@ Large historical pulls use the confirmed hybrid asynchronous model:
 7. Jobs processes batches idempotently and records batch/operation progress, checkpoints, outcomes and failures in Jobs-owned processing tables.
 8. API exposes durable operation status, progress, partial completion, failure and permitted recovery controls.
 
+
+
+**Create-operation acceptance response (owner-approved 2027-01-01):** After accepting a historical retrieval create request, the API returns a compact response containing `operation_id` (stable opaque string), `status` (initial lifecycle state, normally `QUEUED`) and `created_at` (RFC 3339/ISO 8601 UTC date-time string). It does not embed the full operation-status resource, aggregate progress or batch details. The client uses `operation_id` to retrieve the separately defined status resource. Example:
+
+```json
+{
+  "operation_id": "<opaque-operation-id>",
+  "status": "QUEUED",
+  "created_at": "2027-01-01T09:15:00Z"
+}
+```
+
 **Historical retrieval initiation policy (owner-approved 2027-01-01; initial-release scope):** Initial history collection is explicitly initiated by the user during setup. Subsequent historical retrieval/backfill operations are also explicitly user-initiated. Do not create a separate automatic trigger for newly listed/supported instruments or instruments newly added to a watchlist/collection; editing a watchlist must not call Upstox or create a retrieval operation. Those instruments are included when the user explicitly initiates a retrieval operation whose selected universe/collection contains them. This policy applies to the initial release only. Future releases may introduce scheduled historical retrieval jobs as a separately designed and approved capability, with explicit schedule, scope, eligibility and operational controls. Scheduled retrieval must remain distinct from technical scanning: scans always use the central local database and never initiate provider calls to fill missing data.
 
 **Raw-data reference schema (owner-approved 2027-01-01):** Each API-to-Jobs raw-data reference exposes the following immutable metadata: `raw_data_id` (stable payload identifier), `operation_id` (parent provider-operation ID), `batch_id` (logical provider-batch ID), `attempt_id` (specific provider-request attempt ID), `provider` (provider identity, such as `UPSTOX`), `retrieved_at` (RFC 3339/ISO 8601 UTC timestamp), `content_type` (payload media type), `payload_size_bytes` (non-negative integer byte length of the original payload), and `payload_hash` (SHA-256 digest of the original payload bytes). These fields provide stable provenance, traceability and payload-integrity verification. The reference contains no credentials or access tokens and does not expose an unrestricted storage path. Jobs locates the payload by `raw_data_id` through its dedicated read-only database role and bounded-read mechanism; the API remains the owner/writer of raw-provider records.
