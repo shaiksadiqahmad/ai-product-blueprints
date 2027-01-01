@@ -269,6 +269,8 @@ For `EXPLICIT`, `instrument_ids` is required; for `UNIVERSE`, `universe_id` is r
 
 **Validation error ordering (owner-approved 2027-01-01):** AMI returns aggregated validation issues in a deterministic order: errors are ordered by the corresponding request-field order, and repeated item-level errors (such as errors for multiple `instrument_ids`) preserve the items' original order in the request. This ordering is applied consistently across equivalent validation responses and does not change which issues are detected or the all-or-nothing rejection behaviour.
 
+**Independent validation of request fields (owner-approved 2027-01-01):** AMI validates all request fields independently wherever each check is safe and meaningful, even when another field has already failed validation. A validation failure in one field must not prematurely suppress checks on unrelated fields. AMI may skip a check when it depends on an invalid or unavailable prerequisite, or when performing it would be unsafe or meaningless; it must not invent or report speculative issues. Any detected issues are returned together under the approved RFC 9457 aggregation and deterministic-ordering rules. The request remains all-or-nothing: if any validation issue is found, reject the request, create no partial operation and make no provider call.
+
 
 
 **HTTP status-code semantics for API errors (owner-approved 2027-01-01):** AMI follows standard HTTP semantics for error responses; it does not define proprietary HTTP status codes. The approved mappings are:
