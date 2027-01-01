@@ -228,6 +228,16 @@ The `requested_range` is the data/date interval requested for the logical batch,
   }
 }
 ```
+
+Combined NSE+BSE selection (one retrieval request):
+```json
+{
+  "instrument_selection": {
+    "mode": "UNIVERSE",
+    "universe_id": "d4b76a10-8e35-4c92-a1f7-5b03e9c62841"
+  }
+}
+```
 ```json
 {
   "instrument_selection": {
