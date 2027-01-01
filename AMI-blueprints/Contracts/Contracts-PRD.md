@@ -181,6 +181,8 @@ AMI must not silently use a different formula, initialization method, candle con
 
 **EMA initialization (owner-approved 2026-12-31):** EMA must follow TradingView-compatible initialization, not an SMA-of-period initialization. For the TradingView Pine Script ta.ema() behavior, seed the recursive calculation with the first available source value; subsequent values use the EMA recurrence with the configured period. Do not delay the first EMA value until a full period of source candles has accumulated. Any handling of unavailable source values and gaps must be validated against the corresponding TradingView behavior and documented rather than inferred.
 
+**RSI calculation (owner-approved 2027-01-01):** AMI's RSI must reproduce TradingView Pine Script `ta.rsi(source, length)` behavior for the corresponding source and configured length. This uses upward and downward source changes, Wilder's moving average (RMA) for average gains and losses, with RMA initialization from the simple average of the first `length` valid changes and subsequent recursive smoothing using alpha `1 / length`. The RSI result is calculated from the relative strength of those smoothed averages, following TradingView's built-in behavior, including its edge-case handling. Do not substitute a generic RSI variant. Exact behavior for `na` source values, gaps and edge cases must be validated against TradingView and covered by conformance tests.
+
 ---
 
 ## 7. Data contracts
