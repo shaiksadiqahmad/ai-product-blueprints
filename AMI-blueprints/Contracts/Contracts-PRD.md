@@ -255,6 +255,9 @@ It must define, as applicable:
 
 The raw-data reference must give Jobs enough information to locate and read the API-persisted payload from the shared database using its dedicated read-only role and bounded reads. It must not contain provider credentials or require Jobs to call a provider.
 
+**Raw-data reference schema (owner-approved 2027-01-01):** Each API-to-Jobs raw-data reference exposes the following immutable metadata: `raw_data_id` (stable payload identifier), `operation_id` (parent provider-operation ID), `batch_id` (logical provider-batch ID), `attempt_id` (specific provider-request attempt ID), `provider` (provider identity, such as `UPSTOX`), `retrieved_at` (RFC 3339/ISO 8601 UTC timestamp), `content_type` (payload media type), `payload_size_bytes` (non-negative integer byte length of the original payload), and `payload_hash` (SHA-256 digest of the original payload bytes). These fields provide stable provenance, traceability and payload-integrity verification. The reference contains no credentials or access tokens and does not expose an unrestricted storage path. Jobs locates the payload by `raw_data_id` through its dedicated read-only database role and bounded-read mechanism; the API remains the owner/writer of raw-provider records.
+
+
 **Confirmed provider-operation and batch lifecycle policy (2026-12-30):**
 
 The provider-neutral provider-operation contract must distinguish the overall AMI operation from each provider request batch. One operation may contain multiple batches, and each batch may have multiple traceable attempts.
