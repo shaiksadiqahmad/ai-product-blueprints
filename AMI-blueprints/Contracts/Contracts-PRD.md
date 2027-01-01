@@ -534,6 +534,8 @@ Where applicable, errors and messages must carry correlation ID, operation/task 
 
 **Retryability indicator in API errors (owner-approved 2027-01-01):** Include an optional `retryable` boolean in the RFC 9457 Problem Details response when retryability is meaningful and can be determined. `true` means retrying the same request may succeed after the transient condition clears without changing the request; `false` means repeating the same request is not expected to succeed and the request or relevant state/credentials must first change. Omit the member when retryability cannot be meaningfully determined. Its absence must not be interpreted as `true`. This is client guidance, not a guarantee of success or an instruction to retry immediately; clients must continue to respect applicable rate limits and retry guidance. The indicator does not replace HTTP status, stable error codes, operation lifecycle/recovery rules or provider-specific retry policy.
 
+**Retry-After response header (owner-approved 2027-01-01):** When AMI can determine a meaningful waiting period before a retry, it may return the standard HTTP `Retry-After` response header. Use the standard HTTP representation appropriate to the situation: delay-seconds for a calculated relative wait, or an HTTP-date when a concrete absolute retry time is appropriate. Do not invent a waiting period or send the header when no meaningful period is known. This header is independent of the optional Problem Details `retryable` member; `retryable: true` does not require `Retry-After` to be present. Clients must respect a supplied wait period and applicable rate limits. The header is guidance, not a guarantee that a subsequent retry will succeed.
+
 ---
 
 ## 8. Task, event and workflow contracts
