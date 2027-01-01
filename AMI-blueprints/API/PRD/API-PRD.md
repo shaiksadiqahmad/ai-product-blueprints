@@ -144,11 +144,11 @@ Provider-operation status visibility (owner-approved 2027-01-01):
 | `progress.running_batches` | integer | Required batches currently in `RUNNING`; non-negative. |
 | `progress.retrying_batches` | integer | Required batches currently in `RETRYING`; non-negative. |
 | `batches` | object | Paginated batch-detail collection; aggregate progress is independent of this page. |
-| `batches.items` | array of objects | Current page of logical batch details; item schema remains open. |
+| `batches.items` | array of objects | Current page of logical batch details, each following the approved batch-item schema below. |
 | `batches.next_cursor` | string or null | Opaque next-page cursor; null when no further page exists. |
 | `batches.page_size` | integer | Page-size value, bounded by default 50 and maximum 200. |
 
-The response has exactly three top-level members in this approved envelope: `operation`, `progress` and `batches`. Batch-item fields, whether `page_size` reports requested or returned count, zero-batch percentage behavior, and additional timestamps/metadata remain open. The following illustrates the approved envelope, not a finalized batch-item schema:
+The response has exactly three top-level members in this approved envelope: `operation`, `progress` and `batches`. The diagnostic entry schema, whether `page_size` reports requested or returned count, zero-batch percentage behavior, and additional timestamps/metadata remain open. The following illustrates the approved envelope, not a finalized batch-item schema:
 
 ```json
 {
@@ -159,6 +159,32 @@ The response has exactly three top-level members in this approved envelope: `ope
 ```
 
 
+
+
+
+**Batch-item schema (owner-approved 2027-01-01):** Each object in `batches.items` uses the following approved fields and types:
+
+| JSON path | Type | Meaning / constraints |
+|---|---|---|
+| `batches.items[].batch_id` | string | Stable opaque logical batch identifier; retries retain this ID. |
+| `batches.items[].status` | string enum | Current batch state, using the approved batch-state vocabulary. |
+| `batches.items[].requested_range` | object | Requested data interval for this batch. |
+| `batches.items[].requested_range.from` | string (date-time) | Inclusive range start, serialized as an RFC 3339/ISO 8601 UTC timestamp. |
+| `batches.items[].requested_range.to` | string (date-time) | Inclusive range end, serialized as an RFC 3339/ISO 8601 UTC timestamp. |
+| `batches.items[].attempt_count` | integer | Number of attempts associated with the logical batch; non-negative. |
+| `batches.items[].diagnostics` | array of objects | Safe, provider-neutral diagnostic entries; diagnostic object fields/schema remain open. Empty array when no diagnostics apply. |
+
+The `requested_range` is the data/date interval requested for the logical batch, not an individual attempt's execution time. The batch remains the stable identity across retries; attempt history remains associated with it under the previously approved lifecycle rules. The diagnostic entry schema and any optional batch-item metadata remain open. Example:
+
+```json
+{
+  "batch_id": "batch_001",
+  "status": "SUCCESS",
+  "requested_range": { "from": "2026-01-01T00:00:00Z", "to": "2026-01-31T23:59:59Z" },
+  "attempt_count": 1,
+  "diagnostics": []
+}
+```
 
 Streaming is not a first-release requirement. A large synchronous API response or unbounded in-memory payload is not an acceptable substitute for bounded retrieval.
 
