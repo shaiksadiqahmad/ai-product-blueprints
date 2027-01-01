@@ -3,7 +3,7 @@
 **Document:** Upstox Provider Reference  
 **Version:** 0.1.1 — Historical Candle V3 SDK/schema verification  
 **Status:** Working reference; endpoint coverage is intentionally incremental  
-**Last reviewed:** 2026-12-30  
+**Last reviewed:** 2027-01-01  
 **Applies to:** AMI API (.NET) — first provider integration  
 **Companion documents:** `Contracts-PRD.md`, `API/PRD/API-PRD.md`, `API/PRD/API-Open-Items.md`
 
@@ -284,7 +284,7 @@ This table classifies AMI product relevance; it does not claim that every listed
 
 ## 7. Historical Candle V3 — detailed provider contract
 
-**Verified — official docs.** Historical Candle V3 is the primary historical market-data endpoint for AMI's first-release one-year, five-minute history requirement.
+**Verified — official docs.** Historical Candle V3 is the primary historical market-data endpoint for AMI's first-release two-year, one-minute source-history target. AMI derives larger supported timeframes locally from this one-minute source series.
 
 ### 7.1 Endpoint
 
@@ -315,7 +315,7 @@ This table classifies AMI product relevance; it does not claim that every listed
 | Weeks | 1 | From January 2000 | No limit stated |
 | Months | 1 | From January 2000 | No limit stated |
 
-A one-year five-minute backfill therefore cannot be sent as one request. It must be split into multiple bounded requests, respecting date-window and rate-limit constraints. The API's durable operation design remains authoritative for batching, retry and raw-response persistence.
+For AMI's one-minute source series, Upstox documents minute history as available from January 2022 and limits each request for 1–15 minute intervals (including 1-minute candles) to a maximum one-month retrieval window. A two-year initial backfill therefore requires approximately 24 consecutive monthly request windows per instrument (with exact boundaries constructed to avoid overlap or omission), not one two-year request. These batches form one AMI historical-data operation and must be coordinated by the API's shared Upstox rate limiter with bounded retries and fairness controls. The published historical endpoint currently lists 50 requests/second, 500/minute and 2,000 per 30 minutes; revalidate quotas and account entitlements before implementation. The January 2022 availability date means a two-year period is within the currently documented overall history horizon as of this review, but it does not guarantee complete data for every instrument: listing date, instrument eligibility, provider-side gaps, entitlement and future documentation changes must be checked. Preserve/report incomplete ranges rather than claiming two years were fetched when they were not. AMI's two-year target is a local fetch/retention target; its configurable retention design must allow a future increase beyond two years. The API's durable operation design remains authoritative for batching, retry and raw-response persistence.
 
 ### 7.4 Candle response shape
 
