@@ -358,7 +358,15 @@ Example diagnostic entry:
 }
 ```
 
-The `requested_range` is the data/date interval requested for the logical batch, not an individual attempt's execution time. The batch remains the stable identity across retries; attempt history remains associated with it under the previously approved lifecycle rules. Optional batch-item metadata remains open. Example:
+The `requested_range` is the data/date interval requested for the logical batch, not an individual attempt's execution time. The batch remains the stable identity across retries; attempt history remains associated with it under the previously approved lifecycle rules.
+
+**Optional batch-item timestamps (owner-approved 2027-01-01):** Batch details may include:
+- `started_at`: the timestamp when the logical batch first began execution.
+- `completed_at`: the timestamp when the batch most recently reached its current resolved state (`SUCCESS`, `PARTIAL_SUCCESS` or `FAILED`).
+
+Both fields are nullable RFC 3339/ISO 8601 UTC date-time values. They are `null` when not applicable (including before execution starts, or while no resolved outcome exists). Across retries, `started_at` retains the first execution-start timestamp; `completed_at` reflects the latest resolved outcome and is updated if a later retry reaches another resolved outcome. These timestamps describe the logical batch lifecycle, not individual attempt timing.
+
+Example:
 
 ```json
 {
@@ -369,7 +377,9 @@ The `requested_range` is the data/date interval requested for the logical batch,
     "to": "2026-01-31T23:59:59Z"
   },
   "attempt_count": 1,
-  "diagnostics": []
+  "diagnostics": [],
+  "started_at": "2026-01-01T09:15:00Z",
+  "completed_at": "2026-01-01T09:16:12Z"
 }
 ```
 
