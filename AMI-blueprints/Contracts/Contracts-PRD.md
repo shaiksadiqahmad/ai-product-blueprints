@@ -417,6 +417,18 @@ Combined NSE+BSE selection (one retrieval request):
 For `EXPLICIT`, `instrument_ids` is required; for `UNIVERSE`, `universe_id` is required; for `COLLECTION`, `collection_id` is required. Fields belonging to other modes must not be supplied. The predefined exchange-wide equity catalogue must include three selectable scopes: active NSE ordinary equities, active BSE ordinary equities, and a combined active NSE+BSE ordinary-equities universe. Users may select either exchange individually or both together through the combined predefined universe in a single retrieval request; selecting both does not require two separate operations. Each predefined universe, including the combined universe, has its own unique, opaque, immutable `universe_id`. Supported index universes (for example Nifty 50 and Nifty 500) may also be separate predefined entries where supported. Each predefined universe (NSE-only, BSE-only, combined NSE+BSE, and supported index universes) has a system-managed, unique, opaque, immutable `universe_id`, separate from its user-facing display name; requests reference `universe_id`, never the display name. User-managed collections/watchlists remain a separate, extensible facility: each collection has its own system-generated, unique, immutable `collection_id`, separate from its editable display name, and users may create additional collections over time. Do not create user-defined universes as a second custom-list feature; user-defined instrument groupings use collections. The API rejects missing, conflicting or mode-inappropriate selection fields and resolves/snapshots the concrete membership of a selected universe or collection when an operation is accepted. Identifiers are opaque, server-generated and non-semantic (for example, UUID-style values); they must not encode exchange, universe type, collection name or other business meaning. The examples are illustrative only and do not mandate a particular identifier format. For user-created collections/watchlists, the user supplies the collection's display name when creating it and may later rename it; AMI generates the unique immutable `collection_id`. A rename changes only the display name, never the ID. Predefined universe names/labels are catalogue-managed by AMI, while their IDs are independently generated opaque identifiers. IDs remain stable and non-reusable; clients must not construct them.
 
 
+
+
+**Create-operation acceptance response (owner-approved 2027-01-01):** After accepting a historical retrieval create request, the API returns a compact response containing `operation_id` (stable opaque string), `status` (initial lifecycle state, normally `QUEUED`) and `created_at` (RFC 3339/ISO 8601 UTC date-time string). It does not embed the full operation-status resource, aggregate progress or batch details. The client uses `operation_id` to retrieve the separately defined status resource. Example:
+
+```json
+{
+  "operation_id": "<opaque-operation-id>",
+  "status": "QUEUED",
+  "created_at": "2027-01-01T09:15:00Z"
+}
+```
+
 **Optional batch-item timestamps (owner-approved 2027-01-01):** Batch details may include:
 - `started_at`: the timestamp when the logical batch first began execution.
 - `completed_at`: the timestamp when the batch most recently reached its current resolved state (`SUCCESS`, `PARTIAL_SUCCESS` or `FAILED`).
