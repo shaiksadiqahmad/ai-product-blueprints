@@ -708,6 +708,7 @@ The first release includes historical pattern analysis and basic hypothetical ba
 
 Chart candle responses must provide complete provenance and explicitly represent missing data:
 - Return OHLCV values and the requested/resolved timeframe information for each genuine candle.
+- Include the required boolean `is_partial` field on every canonical candle: `false` for a candle covering its normal timeframe duration and `true` for a shortened final candle caused by the relevant exchange session ending before the normal interval duration is complete.
 - Include the data source, ingestion timestamp, quality status and freshness metadata.
 - Explicitly identify missing or unavailable candle ranges in the requested interval; do not make gaps indistinguishable from a continuous series.
 - Return a clear `data_unavailable` state when requested candle data does not exist (including when no usable candles are available for the requested range).
