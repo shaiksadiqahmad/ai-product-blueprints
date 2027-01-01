@@ -114,6 +114,9 @@ Large historical pulls use the confirmed hybrid asynchronous model:
 7. Jobs processes batches idempotently and records batch/operation progress, checkpoints, outcomes and failures in Jobs-owned processing tables.
 8. API exposes durable operation status, progress, partial completion, failure and permitted recovery controls.
 
+**Raw-data reference schema (owner-approved 2027-01-01):** Each API-to-Jobs raw-data reference exposes the following immutable metadata: `raw_data_id` (stable payload identifier), `operation_id` (parent provider-operation ID), `batch_id` (logical provider-batch ID), `attempt_id` (specific provider-request attempt ID), `provider` (provider identity, such as `UPSTOX`), `retrieved_at` (RFC 3339/ISO 8601 UTC timestamp), `content_type` (payload media type), `payload_size_bytes` (non-negative integer byte length of the original payload), and `payload_hash` (SHA-256 digest of the original payload bytes). These fields provide stable provenance, traceability and payload-integrity verification. The reference contains no credentials or access tokens and does not expose an unrestricted storage path. Jobs locates the payload by `raw_data_id` through its dedicated read-only database role and bounded-read mechanism; the API remains the owner/writer of raw-provider records.
+
+
 Provider-operation status visibility (owner-approved 2027-01-01):
 - The status resource returns both an operation-level aggregate summary and batch-level detail.
 - The aggregate summary includes overall operation state/progress and counts of required batches by current status, including successful, pending/queued, running/retrying, partially successful and failed work where applicable. A logical batch is counted once regardless of its attempt history.
