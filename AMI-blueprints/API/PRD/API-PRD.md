@@ -120,7 +120,8 @@ Provider-operation status visibility (owner-approved 2027-01-01):
 - Each batch detail includes its stable batch ID, current state, requested data/date range, attempt count and relevant safe failure diagnostics when applicable. Its traceable attempts remain associated with that batch.
 - Diagnostics exposed through the API must be provider-neutral and safe for clients; do not expose credentials, secrets, raw provider exception details or stack traces. Provider-specific codes and mappings remain internal to the API provider integration.
 - The UI may show the aggregate summary first and reveal batch detail on demand, but the API status contract must make both levels available.
-- Exact field names/types, pagination or bounded-detail strategy for very large operations, and detailed progress-percentage calculation remain to be specified in the shared resource schemas.
+- **Processing progress calculation (owner-approved 2027-01-01):** Calculate overall progress as the percentage of required logical batches that have reached a resolved outcome (`SUCCESS`, `PARTIAL_SUCCESS` or `FAILED`) divided by the total required logical batch count. `QUEUED`, `RUNNING` and `RETRYING` batches do not count as resolved. Count each batch once regardless of its attempt history; retries do not increase the denominator or numerator. This percentage measures processing completion, not successful-data completeness. Keep successful, partially successful and failed batch counts distinct in the aggregate so 100% processing progress is never presented as 100% successful data.
+- Exact field names/types, pagination or bounded-detail strategy for very large operations, create/cancel request schemas and raw-data-reference fields remain to be specified in the shared resource schemas.
 
 
 Streaming is not a first-release requirement. A large synchronous API response or unbounded in-memory payload is not an acceptable substitute for bounded retrieval.
