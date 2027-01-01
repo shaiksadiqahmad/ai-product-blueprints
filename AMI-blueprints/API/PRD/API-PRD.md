@@ -937,9 +937,9 @@ This consolidation baseline identifies resource families, not a finalized OpenAP
 - Establish explicit public API versioning from the first release, using a versioned route namespace (for example, `/api/v1/`).
 - Preserve backward compatibility within a published major API version. Additive, non-breaking changes may be introduced within that version when existing clients continue to work.
 - Introduce a new API version for breaking changes to routes, request/response semantics, required fields, or other externally observable contracts.
-- Maintain supported older versions during a controlled deprecation period. Communicate the affected version, replacement path, migration guidance and retirement date before removal.
+- Maintain supported older versions during a controlled deprecation period. Before retiring a supported public API major version, provide users with at least 90 days' notice. The notice must identify the affected version, its replacement, migration guidance and planned retirement date. Ninety days is a minimum notice period, not an automatic retirement deadline; AMI may support the older version longer. A security emergency may justify a shorter period or exceptional retirement, but communicate the issue and required action clearly as soon as practicable.
 - Do not silently change the meaning or shape of an existing version's contract. Document supported versions and lifecycle status in the API contract/OpenAPI documentation.
-- Exact version-support windows, deprecation notice periods and retirement criteria remain release-governance details to define under O-08.
+- Other version-support windows and retirement criteria remain release-governance details to define under O-08.
 
 Route names, methods, schemas, pagination, status codes and versioning must be defined in the API OpenAPI/Contracts work; do not infer them from this table.
 
