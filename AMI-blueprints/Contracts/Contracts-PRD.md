@@ -600,6 +600,8 @@ Shared contracts must use explicit semantic versioning and a documented compatib
 
 The precise compatibility classification must consider real consumer behaviour. Adding an enum value is not automatically safe if an older consumer rejects unknown values; consumers must document whether they tolerate, preserve or reject unknown values.
 
+**Unknown enum values in API responses (owner-approved 2027-01-01):** API consumers must tolerate enum values they do not recognise in a response. Preserve the original unknown value so it is not lost, and present a safe fallback (for example, “Unrecognised status”) rather than crashing, rejecting the entire response or silently mapping it to a known value. A consumer must not infer success, failure, permission or any other semantics from an unknown value. For lifecycle and control-related enums, disable actions whose safety depends on understanding that state until it is recognised. This response-consumption rule does not permit unsupported request enum values; request values outside the canonical allowed set are rejected under the request-validation contract.
+
 Every contract artefact must declare its schema version or be governed by a clearly documented package-level version. Producers and consumers must pin and test compatible versions. Breaking changes require a coordinated consumer upgrade plan; do not assume all three repositories deploy atomically.
 
 A changelog must record contract changes, affected consumers, migration guidance and deprecation/removal plans. Public API versioning (for example, /api/v1/) is separately governed by the API PRD and must not be conflated with the shared package version.
